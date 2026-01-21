@@ -1,31 +1,51 @@
+"use client"
+
+import { useState } from "react"
 import { VideoPlayer } from "@/components/video-player"
-import { Header } from "@/components/header"
+import { LiveChat } from "@/components/live-chat"
+import { MessageCircle } from "lucide-react"
+import { motion, AnimatePresence } from "framer-motion"
 
 export default function Page() {
-  return (
-    <div className="min-h-screen bg-neutral-950">
-      <Header />
-      
-      {/* Main content area below header */}
-      <main className="pt-14 h-screen flex flex-col">
-        {/* Video player section - fills available space */}
-        <div className="flex-1 bg-black flex items-center justify-center">
-          <div className="w-full h-full max-h-[calc(100vh-56px)] lg:max-h-[calc(100vh-56px-80px)] aspect-video max-w-[calc((100vh-56px)*16/9)] lg:max-w-[calc((100vh-56px-80px)*16/9)]">
-            <VideoPlayer src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" />
-          </div>
-        </div>
+  const [isChatOpen, setIsChatOpen] = useState(false)
 
-        {/* Video info section - only visible on larger screens */}
-        <div className="hidden lg:block bg-neutral-950 px-6 py-4">
-          <div className="max-w-5xl">
-            <h1 className="text-white text-xl font-semibold mb-2">Big Buck Bunny</h1>
-            <div className="flex items-center gap-4 text-neutral-400 text-sm">
-              <span>1.2M views</span>
-              <span>3 years ago</span>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+  return (
+    <main className="fixed inset-0 w-full h-full bg-black flex">
+      {/* Video Section - shrinks when chat is open */}
+      <motion.div 
+        className="flex-1 h-full relative"
+        animate={{ 
+          marginRight: isChatOpen ? 0 : 0 
+        }}
+        transition={{ duration: 0.3, ease: "easeInOut" }}
+      >
+        <VideoPlayer src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" />
+        
+        {/* Chat Toggle Button - only visible when chat is closed */}
+        <AnimatePresence>
+          {!isChatOpen && (
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsChatOpen(true)}
+              className="absolute top-4 right-4 z-20 flex items-center gap-2 bg-neutral-900/80 hover:bg-neutral-800 backdrop-blur-sm text-white px-4 py-2 rounded-lg transition-colors border border-neutral-700"
+            >
+              <MessageCircle className="w-5 h-5" />
+              <span className="text-sm font-medium">Chat</span>
+              <div className="flex items-center gap-1 bg-red-600/30 px-2 py-0.5 rounded-full">
+                <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                <span className="text-xs text-red-400">12.4K</span>
+              </div>
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* Chat Panel */}
+      <LiveChat isOpen={isChatOpen} onClose={() => setIsChatOpen(false)} />
+    </main>
   )
 }
