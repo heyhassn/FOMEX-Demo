@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { VideoPlayer } from "@/components/video-player"
 import { LiveChat } from "@/components/live-chat"
-import { MessageCircle } from "lucide-react"
+import { IconMessageCircle } from "@tabler/icons-react"
 import { motion, AnimatePresence } from "framer-motion"
 
 export default function Page() {
@@ -33,7 +33,7 @@ export default function Page() {
               onClick={() => setIsChatOpen(true)}
               className="absolute top-4 right-4 z-20 flex items-center gap-2 bg-neutral-900/80 hover:bg-neutral-800 backdrop-blur-sm text-white px-4 py-2 rounded-lg transition-colors border border-neutral-700"
             >
-              <MessageCircle className="w-5 h-5" />
+              <IconMessageCircle className="w-5 h-5" />
               <span className="text-sm font-medium">Chat</span>
               <div className="flex items-center gap-1 bg-red-600/30 px-2 py-0.5 rounded-full">
                 <div className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />

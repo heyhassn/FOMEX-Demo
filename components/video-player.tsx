@@ -3,7 +3,7 @@
 import React from "react"
 import { useRef, useEffect, useState, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Play, Pause, Volume2, VolumeX, Volume1, Maximize, Minimize } from "lucide-react"
+import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff, IconVolume2, IconMaximize, IconMinimize, IconBallFootball, IconRectangleVertical, IconStar, IconArrowsExchange, IconDeviceTv } from "@tabler/icons-react"
 
 interface VideoPlayerProps {
   src: string
@@ -35,73 +35,20 @@ const MATCH_EVENTS: MatchEvent[] = [
   { id: '8', type: 'goal', time: 85, minute: "82'", team: 'home', playerName: 'Haaland', playerNumber: 9, description: 'Header from corner kick' },
 ]
 
-// Event icon components
-function GoalIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="4" fill="currentColor" />
-      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
-
-function YellowCardIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24">
-      <rect x="6" y="3" width="12" height="18" rx="2" fill="#FACC15" />
-    </svg>
-  )
-}
-
-function RedCardIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24">
-      <rect x="6" y="3" width="12" height="18" rx="2" fill="#EF4444" />
-    </svg>
-  )
-}
-
-function MissedChanceIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function SubstitutionIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M7 17L17 7" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" />
-      <path d="M7 7L17 17" stroke="#EF4444" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function VARIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24">
-      <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <text x="12" y="15" textAnchor="middle" fill="currentColor" fontSize="8" fontWeight="bold">VAR</text>
-    </svg>
-  )
-}
-
 function EventIcon({ type, className }: { type: EventType; className?: string }) {
   switch (type) {
     case 'goal':
-      return <GoalIcon className={className} />
+      return <IconBallFootball className={className} />
     case 'yellow-card':
-      return <YellowCardIcon className={className} />
+      return <IconRectangleVertical className={className} style={{ color: '#FACC15' }} />
     case 'red-card':
-      return <RedCardIcon className={className} />
+      return <IconRectangleVertical className={className} style={{ color: '#EF4444' }} />
     case 'missed-chance':
-      return <MissedChanceIcon className={className} />
+      return <IconStar className={className} />
     case 'substitution':
-      return <SubstitutionIcon className={className} />
+      return <IconArrowsExchange className={className} />
     case 'var':
-      return <VARIcon className={className} />
+      return <IconDeviceTv className={className} />
     default:
       return null
   }
@@ -326,7 +273,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     resetHideTimeout()
   }
 
-  const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2
+  const VolumeIcon = isMuted || volume === 0 ? IconVolumeOff : volume < 0.5 ? IconVolume2 : IconVolume
 
   return (
     <motion.div
@@ -374,27 +321,6 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                   <span className="text-white text-sm font-bold">HOME 2 - 1 AWAY</span>
                   <span className="text-neutral-400 text-sm">82'</span>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Viewer Count - Top Right */}
-        <AnimatePresence>
-          {showControls && isLoaded && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-4 right-4"
-            >
-              <div className="flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-lg px-3 py-1.5">
-                <svg className="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                  <path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" />
-                </svg>
-                <span className="text-white text-sm font-medium">128.4K watching</span>
               </div>
             </motion.div>
           )}
@@ -449,7 +375,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
               <div className="w-20 h-20 rounded-full bg-black/60 flex items-center justify-center">
-                <Play className="w-10 h-10 text-white ml-1" fill="white" />
+                <IconPlayerPlay className="w-10 h-10 text-white ml-1" fill="white" />
               </div>
             </motion.div>
           )}
@@ -548,9 +474,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     aria-label={isPlaying ? "Pause" : "Play"}
                   >
                     {isPlaying ? (
-                      <Pause className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
+                      <IconPlayerPause className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
                     ) : (
-                      <Play className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
+                      <IconPlayerPlay className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
                     )}
                   </button>
 
@@ -617,9 +543,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
                   >
                     {isFullscreen ? (
-                      <Minimize className="w-6 h-6 sm:w-7 sm:h-7" />
+                      <IconMinimize className="w-6 h-6 sm:w-7 sm:h-7" />
                     ) : (
-                      <Maximize className="w-6 h-6 sm:w-7 sm:h-7" />
+                      <IconMaximize className="w-6 h-6 sm:w-7 sm:h-7" />
                     )}
                   </button>
                 </div>

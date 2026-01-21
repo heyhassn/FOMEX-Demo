@@ -1,15 +1,11 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
-import { Geist } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
-
 export const metadata: Metadata = {
-  title: 'Video Demo',
-  description: 'Minimalistic interactive video demo',
-    generator: 'v0.app'
+  title: 'FOMEX Demo',
+  description: 'Minimalistic interactive video demonstration application',
 }
 
 export const viewport: Viewport = {
@@ -26,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="ar" dir="ltr">
       <body className="font-sans antialiased overflow-hidden">
         {children}
         <Analytics />

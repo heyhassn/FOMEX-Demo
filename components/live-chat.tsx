@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { X, Send, SmilePlus } from "lucide-react"
+import { IconX, IconSend, IconMoodPlus } from "@tabler/icons-react"
 
 interface ChatMessage {
   id: string
@@ -18,32 +18,32 @@ interface LiveChatProps {
   onClose: () => void
 }
 
-// Demo soccer-related chat messages
+// Demo soccer-related chat messages in Saudi Arabic dialect
 const DEMO_MESSAGES: Omit<ChatMessage, 'id' | 'timestamp'>[] = [
-  { username: "FootballFan99", message: "GOOOAAAL!!! 🔥🔥🔥", badge: 'subscriber' },
-  { username: "SoccerKing", message: "What a strike by Ronaldo!", badge: 'vip' },
-  { username: "MadridFanatic", message: "This game is insane", reaction: "⚽" },
-  { username: "GoalMachine", message: "Should have been a penalty!", badge: 'moderator' },
-  { username: "MatchDay_", message: "Haaland is on fire today" },
-  { username: "RedCardRef", message: "That tackle was brutal 😬" },
-  { username: "PremierLeagueFan", message: "HOME TEAM LETS GOOO", badge: 'subscriber' },
-  { username: "TacticsGeek", message: "Great defensive formation", reaction: "👏" },
-  { username: "StadiumVibes", message: "The crowd is going wild!" },
-  { username: "Commentator101", message: "What a save by the keeper!", badge: 'vip' },
-  { username: "UCL_Watcher", message: "Messi magic incoming", reaction: "✨" },
-  { username: "FootyNerd", message: "VAR check taking forever..." },
-  { username: "MatchThread", message: "2-1 at 82' minutes 🔥", badge: 'subscriber' },
-  { username: "GolazoPro", message: "That through ball was perfect" },
-  { username: "DefensiveLine", message: "Ramos deserved that red card", reaction: "🟥" },
-  { username: "OffsideTrap", message: "SO CLOSE!! Almost 3-1" },
-  { username: "ChampionsLeague", message: "Best match of the season!", badge: 'vip' },
-  { username: "PenaltyKick", message: "Nerves of steel from the spot", reaction: "💪" },
-  { username: "CornerKingdom", message: "Header incoming..." },
-  { username: "WingPlay", message: "Vinicius is tearing them apart" },
-  { username: "MidfieldMaestro", message: "Control the midfield control the game", badge: 'moderator' },
-  { username: "HattrickHero", message: "One more goal please!", reaction: "🙏" },
-  { username: "InjuryTime", message: "5 mins added time incoming" },
-  { username: "GoldenBoot", message: "Haaland for Ballon d'Or", badge: 'subscriber' },
+  { username: "محمد_الهلالي", message: "ياااااا هلا بالهدف! 🔥🔥🔥", badge: 'subscriber' },
+  { username: "عبدالله_النصراوي", message: "والله ضربة خيالية من رونالدو!", badge: 'vip' },
+  { username: "فهد_الاتحادي", message: "المباراة جنونية يا جماعة", reaction: "⚽" },
+  { username: "سعود_الكرة", message: "كان لازم تكون ضربة جزاء!", badge: 'moderator' },
+  { username: "خالد_الملعب", message: "هالاند اليوم نار والله" },
+  { username: "أحمد_الحكم", message: "التدخل ذا كان قاسي 😬" },
+  { username: "ماجد_البريميرليق", message: "يلا يا الفريق الأول هجوووم", badge: 'subscriber' },
+  { username: "طارق_التكتيك", message: "التشكيلة الدفاعية حلوة", reaction: "👏" },
+  { username: "نواف_الجمهور", message: "الجماهير مجنونة اليوم!", },
+  { username: "راشد_المعلق", message: "يا سلام على الإنقاذ من الحارس!", badge: 'vip' },
+  { username: "عمر_الأبطال", message: "ميسي بيسوي سحر الحين", reaction: "✨" },
+  { username: "بندر_الكورة", message: "الفار ياخذ وقت طويل...", },
+  { username: "سلطان_المباراة", message: "2-1 في الدقيقة 82 🔥", badge: 'subscriber' },
+  { username: "يوسف_الأهداف", message: "التمريرة كانت مثالية", },
+  { username: "وليد_الدفاع", message: "راموس يستاهل الطرد", reaction: "🟥" },
+  { username: "زياد_التسلل", message: "كان قريب! كاد يصير 3-1", },
+  { username: "مشعل_الدوري", message: "أفضل مباراة بالموسم!", badge: 'vip' },
+  { username: "تركي_الجزاء", message: "أعصاب حديد من نقطة الجزاء", reaction: "💪" },
+  { username: "عادل_الكورنر", message: "كورنر جاية...", },
+  { username: "ناصر_الجناح", message: "فينيسيوس يمزقهم تمزيق", },
+  { username: "حسن_الوسط", message: "اللي يسيطر على الوسط يسيطر على المباراة", badge: 'moderator' },
+  { username: "علي_الهاتريك", message: "هدف واحد بس زيادة!", reaction: "🙏" },
+  { username: "جاسم_الوقت", message: "5 دقايق وقت بدل ضايع جاية", },
+  { username: "إبراهيم_الذهبية", message: "هالاند للكرة الذهبية", badge: 'subscriber' },
 ]
 
 const REACTIONS = ["⚽", "🔥", "👏", "😱", "❤️", "🎉"]
@@ -79,6 +79,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
   const [inputValue, setInputValue] = useState("")
   const [showReactions, setShowReactions] = useState(false)
   const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string; x: number }[]>([])
+  const [blastEmojis, setBlastEmojis] = useState<{ id: string; emoji: string; x: number }[]>([])
   const chatRef = useRef<HTMLDivElement>(null)
   const messageIndexRef = useRef(0)
 
@@ -140,7 +141,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
     if (!inputValue.trim()) return
     const newMessage: ChatMessage = {
       id: `user-${Date.now()}`,
-      username: "You",
+      username: "أنت",
       message: inputValue.trim(),
       timestamp: Date.now(),
       badge: 'subscriber'
@@ -150,11 +151,20 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
   }
 
   const handleReaction = (emoji: string) => {
-    const id = `${Date.now()}-${Math.random()}`
-    const x = 10 + Math.random() * 80
-    setFloatingReactions(prev => [...prev, { id, emoji, x }])
+    // Trigger single emoji blast from bottom to top (anti-gravity)
+    const id = `blast-${Date.now()}-${Math.random()}`
+    const x = 20 + Math.random() * 60 // Random horizontal position
+    setBlastEmojis(prev => [...prev, { id, emoji, x }])
     setTimeout(() => {
-      setFloatingReactions(prev => prev.filter(r => r.id !== id))
+      setBlastEmojis(prev => prev.filter(r => r.id !== id))
+    }, 2000)
+    
+    // Also add to floating reactions for visual feedback in chat
+    const floatId = `${Date.now()}-${Math.random()}`
+    const floatX = 10 + Math.random() * 80
+    setFloatingReactions(prev => [...prev, { id: floatId, emoji, x: floatX }])
+    setTimeout(() => {
+      setFloatingReactions(prev => prev.filter(r => r.id !== floatId))
     }, 3000)
     setShowReactions(false)
   }
@@ -169,6 +179,25 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
           transition={{ duration: 0.3, ease: "easeInOut" }}
           className="h-full bg-neutral-900 border-l border-neutral-800 flex flex-col overflow-hidden relative"
         >
+          {/* Blast Emojis - Full screen from bottom to top */}
+          <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
+            <AnimatePresence>
+              {blastEmojis.map(({ id, emoji, x }) => (
+                <motion.div
+                  key={id}
+                  initial={{ bottom: 0, opacity: 1, scale: 1 }}
+                  animate={{ bottom: "100vh", opacity: 0, scale: 2 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 2, ease: "easeOut" }}
+                  className="absolute text-6xl"
+                  style={{ left: `${x}%` }}
+                >
+                  {emoji}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+
           {/* Floating Reactions */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
             <AnimatePresence>
@@ -191,11 +220,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-800 bg-neutral-900/95 backdrop-blur-sm">
             <div className="flex items-center gap-2">
-              <h2 className="text-white font-semibold">Live Chat</h2>
-              <div className="flex items-center gap-1.5 bg-red-600/20 px-2 py-0.5 rounded-full">
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span className="text-red-400 text-xs font-medium">12.4K</span>
-              </div>
+              <h2 className="text-white font-semibold" dir="rtl">دردشة مباشرة</h2>
             </div>
             <button
               type="button"
@@ -203,7 +228,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
               className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-lg transition-colors"
               aria-label="Close chat"
             >
-              <X className="w-5 h-5" />
+              <IconX className="w-5 h-5" />
             </button>
           </div>
 
@@ -220,6 +245,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2 }}
                   className="flex items-start gap-2 group"
+                  dir="rtl"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -229,7 +255,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                         </span>
                       )}
                       <span className={`text-sm font-semibold ${
-                        msg.username === "You" ? "text-amber-400" : "text-blue-400"
+                        msg.username === "أنت" ? "text-amber-400" : "text-blue-400"
                       }`}>
                         {msg.username}
                       </span>
@@ -237,7 +263,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                         <span className="text-sm">{msg.reaction}</span>
                       )}
                     </div>
-                    <p className="text-neutral-200 text-sm break-words">{msg.message}</p>
+                    <p className="text-neutral-200 text-sm break-words" dir="rtl">{msg.message}</p>
                   </div>
                 </motion.div>
               ))}
@@ -282,7 +308,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                 }`}
                 aria-label="Show reactions"
               >
-                <SmilePlus className="w-5 h-5" />
+                <IconMoodPlus className="w-5 h-5" />
               </button>
               <div className="flex-1 relative">
                 <input
@@ -290,8 +316,9 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Send a message..."
+                  placeholder="أرسل رسالة..."
                   className="w-full bg-neutral-800 text-white text-sm rounded-lg px-4 py-2.5 pr-10 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  dir="rtl"
                 />
               </div>
               <button
@@ -301,7 +328,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                 className="p-2 bg-blue-600 hover:bg-blue-500 disabled:bg-neutral-700 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
                 aria-label="Send message"
               >
-                <Send className="w-5 h-5" />
+                <IconSend className="w-5 h-5" />
               </button>
             </div>
           </div>
