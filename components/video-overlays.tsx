@@ -1,0 +1,734 @@
+"use client"
+
+import React, { useState } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { toast } from "sonner"
+import {
+  IconVideo,
+  IconVolume,
+  IconUsers,
+  IconTrophy,
+  IconCheck,
+  IconMicrophone,
+  IconMicrophoneOff,
+  IconHeadphones,
+  IconUserPlus,
+  IconBrandWhatsapp,
+  IconLink,
+  IconRadar,
+  IconBallFootball,
+  IconX
+} from "@tabler/icons-react"
+
+import { AlAhlyLogo } from "./alahly"
+import { AlHilalLogo } from "./alhilal"
+
+// Team colors
+const TEAM_COLORS = {
+  home: { primary: "#059669", secondary: "#10b981", name: "الأهلي" },
+  away: { primary: "#2563eb", secondary: "#3b82f6", name: "الهلال" }
+}
+
+// Camera angle data
+const CAMERA_ANGLES = [
+  { id: 1, name: "البث الرئيسي", subtitle: "Main Broadcast", active: true },
+  { id: 2, name: "خلف المرمى", subtitle: "Behind Goal" },
+  { id: 3, name: "الزاوية التكتيكية", subtitle: "Tactical View" },
+  { id: 4, name: "المدرجات", subtitle: "Fan Cam" },
+]
+
+// --- Camera Angles Dropdown ---
+export function CameraOverlays({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [selectedCamera, setSelectedCamera] = useState(1)
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <div className="fixed inset-0 z-40" onClick={onClose} />
+          
+          {/* Dropdown Panel */}
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '20px',
+              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              transformOrigin: 'bottom right'
+            }}
+            dir="rtl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                  <IconVideo className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-bold text-base">زوايا الكاميرا</h3>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
+              >
+                <IconX className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
+            {/* Camera Grid */}
+            <div className="p-3 grid grid-cols-2 gap-2.5">
+              {CAMERA_ANGLES.map((camera) => (
+                <button
+                  key={camera.id}
+                  onClick={() => setSelectedCamera(camera.id)}
+                  className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 ${
+                    selectedCamera === camera.id
+                      ? "ring-2 ring-white shadow-lg shadow-white/10"
+                      : "ring-1 ring-white/10"
+                  }`}
+                >
+                  {/* Background */}
+                  <div className={`absolute inset-0 bg-gradient-to-br ${
+                    camera.id === 1 ? "from-emerald-600/80 via-emerald-900/80 to-black" :
+                    camera.id === 2 ? "from-blue-600/80 via-blue-900/80 to-black" :
+                    camera.id === 3 ? "from-purple-600/80 via-purple-900/80 to-black" :
+                    "from-orange-600/80 via-orange-900/80 to-black"
+                  }`} />
+
+                  {/* Live badge */}
+                  {camera.id === 1 && (
+                    <div className="absolute top-2 right-2 flex items-center gap-1 bg-red-600 px-1.5 py-0.5 rounded text-[10px]">
+                      <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                      <span className="font-bold text-white">LIVE</span>
+                    </div>
+                  )}
+
+                  {/* Selection indicator */}
+                  {selectedCamera === camera.id && (
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="absolute top-2 left-2 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md"
+                    >
+                      <IconCheck className="w-3 h-3 text-black" strokeWidth={3} />
+                    </motion.div>
+                  )}
+
+                  {/* Label */}
+                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
+                    <p className="text-white text-xs font-bold leading-tight">{camera.name}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// Stats data
+const MATCH_STATS = [
+  { label: "الإستحواذ", home: 45, away: 55, type: "possession" },
+  { label: "التسديدات", home: 12, away: 8 },
+  { label: "على المرمى", home: 6, away: 4 },
+  { label: "التمريرات", home: 387, away: 421 },
+  { label: "الأخطاء", home: 11, away: 14 },
+]
+
+// --- Stats Dropdown ---
+export function StatsOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [activeTab, setActiveTab] = useState<"stats" | "events">("stats")
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={onClose} />
+          
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute bottom-32 right-6 z-50 w-[340px] overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '20px',
+              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              transformOrigin: 'bottom right'
+            }}
+            dir="rtl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Live Score Header */}
+            <div className="relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/30 via-black/50 to-blue-900/30" />
+
+              <div className="relative px-4 py-3">
+                <div className="flex items-center justify-between">
+                  {/* Home Team */}
+                  <div className="flex flex-col items-center gap-1">
+                    <AlAhlyLogo className="w-10 h-10 drop-shadow-lg" />
+                    <span className="text-white text-[10px] font-bold">{TEAM_COLORS.home.name}</span>
+                  </div>
+
+                  {/* Score */}
+                  <div className="flex flex-col items-center">
+                    <div className="flex items-center gap-3">
+                      <span className="text-3xl font-black text-white tabular-nums">3</span>
+                      <span className="text-white/30 text-xl font-light">:</span>
+                      <span className="text-3xl font-black text-white tabular-nums">3</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 mt-1 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
+                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                      <span className="text-red-400 text-[10px] font-bold">78:32</span>
+                    </div>
+                  </div>
+
+                  {/* Away Team */}
+                  <div className="flex flex-col items-center gap-1">
+                    <AlHilalLogo className="w-10 h-10 drop-shadow-lg" />
+                    <span className="text-white text-[10px] font-bold">{TEAM_COLORS.away.name}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex border-b border-white/10">
+              {[
+                { id: "stats", label: "الإحصائيات", icon: IconRadar },
+                { id: "events", label: "الأحداث", icon: IconBallFootball },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as "stats" | "events")}
+                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold transition-all active:bg-white/5 ${
+                    activeTab === tab.id
+                      ? "text-white bg-white/5 border-b-2 border-white"
+                      : "text-white/50"
+                  }`}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Stats Content */}
+            <div className="px-4 py-3 space-y-3 max-h-[250px] overflow-y-auto hide-scrollbar">
+              {activeTab === "stats" ? (
+                MATCH_STATS.map((stat, index) => {
+                  const total = stat.home + stat.away
+                  const homePercent = (stat.home / total) * 100
+                  const isPossession = stat.type === "possession"
+
+                  return (
+                    <motion.div
+                      key={stat.label}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                      className="space-y-1.5"
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="text-white font-bold text-xs tabular-nums">
+                          {stat.home}{isPossession ? "%" : ""}
+                        </span>
+                        <span className="text-white/60 text-[11px] font-medium">{stat.label}</span>
+                        <span className="text-white font-bold text-xs tabular-nums">
+                          {stat.away}{isPossession ? "%" : ""}
+                        </span>
+                      </div>
+                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden flex">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${homePercent}%` }}
+                          transition={{ duration: 0.8, delay: index * 0.1 }}
+                          className="h-full rounded-full"
+                          style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.home.primary}, ${TEAM_COLORS.home.secondary})` }}
+                        />
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${100 - homePercent}%` }}
+                          transition={{ duration: 0.8, delay: index * 0.1 }}
+                          className="h-full rounded-full"
+                          style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.away.secondary}, ${TEAM_COLORS.away.primary})` }}
+                        />
+                      </div>
+                    </motion.div>
+                  )
+                })
+              ) : (
+                <div className="text-center text-white/40 py-8">
+                  <IconBallFootball className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">الأحداث ستظهر هنا</p>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// Audio tracks data
+const AUDIO_TRACKS = [
+  { id: "main", name: "المعلق الرئيسي", subtitle: "Arabic Commentary", icon: IconMicrophone, color: "from-amber-500 to-orange-500" },
+  { id: "crowd", name: "صوت الجمهور", subtitle: "Stadium Atmosphere", icon: IconUsers, color: "from-emerald-500 to-teal-500" },
+  { id: "field", name: "أصوات الملعب", subtitle: "Field Audio", icon: IconHeadphones, color: "from-purple-500 to-pink-500" },
+]
+
+// --- Audio Control Dropdown ---
+export function AudioControl({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [volumes, setVolumes] = useState<Record<string, number>>({
+    main: 100,
+    crowd: 70,
+    field: 30,
+  })
+
+  const handleVolumeChange = (id: string, value: number) => {
+    setVolumes((prev) => ({ ...prev, [id]: value }))
+  }
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={onClose} />
+          
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '20px',
+              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              transformOrigin: 'bottom right'
+            }}
+            dir="rtl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
+                  <IconVolume className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-bold text-base">مزج الصوت</h3>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
+              >
+                <IconX className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
+            {/* Audio Tracks */}
+            <div className="p-3 space-y-3">
+              {AUDIO_TRACKS.map((track) => {
+                const Icon = track.icon
+                const volume = volumes[track.id]
+                const isActive = volume > 0
+
+                return (
+                  <div
+                    key={track.id}
+                    className={`p-3 rounded-xl transition-all ${isActive ? "bg-white/5" : "bg-white/[0.02]"}`}
+                  >
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${track.color} flex items-center justify-center shadow-lg ${!isActive && "opacity-40"}`}>
+                        <Icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <p className={`text-sm font-bold ${isActive ? "text-white" : "text-white/40"}`}>
+                          {track.name}
+                        </p>
+                        <p className="text-white/40 text-[10px]">{track.subtitle}</p>
+                      </div>
+                      <span className={`text-sm font-bold tabular-nums min-w-[32px] text-left ${isActive ? "text-white" : "text-white/30"}`}>
+                        {volume}%
+                      </span>
+                    </div>
+
+                    {/* Volume Slider */}
+                    <div className="relative h-8 flex items-center">
+                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-white/10 rounded-full" />
+                      <div
+                        className={`absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-gradient-to-r ${track.color} transition-all`}
+                        style={{ width: `${volume}%`, opacity: isActive ? 1 : 0.3 }}
+                      />
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        value={volume}
+                        onChange={(e) => handleVolumeChange(track.id, parseInt(e.target.value))}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      {/* Thumb */}
+                      <div
+                        className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-lg transition-opacity pointer-events-none ${
+                          isActive ? "opacity-100" : "opacity-0"
+                        }`}
+                        style={{ left: `calc(${volume}% - 10px)` }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// --- Fantasy Toast Component (Figma Node 28-29301) ---
+export interface FantasyToastProps {
+  title?: string
+  playerName: string
+  points?: number
+  playerImage?: string
+  type?: 'goal' | 'yellow-card' | 'red-card' | 'assist'
+}
+
+export function FantasyToastContent({ 
+  title = "لاعبك سجّل هدفًــا!",
+  playerName, 
+  points = 50,
+  playerImage = "https://github.com/shadcn.png", // Placeholder as requested
+  type = 'goal'
+}: FantasyToastProps) {
+  
+  // Determine variant config
+  const config = {
+    'goal': {
+      headerBg: "bg-[#191e1c]",
+      accentColor: "bg-[#06ff76]",
+      textColor: "text-[#191e1c]",
+    },
+    'yellow-card': {
+      headerBg: "bg-[#191e1c]", 
+      accentColor: "bg-[#FFD700]",
+      textColor: "text-[#191e1c]",
+      defaultTitle: "بطاقة صفراء"
+    },
+    'red-card': {
+      headerBg: "bg-[#191e1c]",
+      accentColor: "bg-[#FF4444]",
+      textColor: "text-white",
+      defaultTitle: "بطاقة حمراء"
+    },
+    'assist': {
+      headerBg: "bg-[#191e1c]",
+      accentColor: "bg-[#3B82F6]",
+      textColor: "text-white",
+      defaultTitle: "صناعة هدف"
+    }
+  }[type] || {
+    headerBg: "bg-[#191e1c]",
+    accentColor: "bg-[#06ff76]",
+    textColor: "text-[#191e1c]",
+    defaultTitle: title
+  }
+
+  const displayTitle = title === "لاعبك سجّل هدفًــا!" && type !== 'goal' ? config.defaultTitle : title
+
+  return (
+    <div className="w-[340px] flex flex-col shadow-2xl overflow-hidden font-sans" dir="rtl">
+      
+      {/* Header */}
+      <div className={`h-[32px] ${config.headerBg} flex items-center justify-start pr-4 relative z-10`}>
+        <p className="text-[#eef2f7] text-[16px] font-medium leading-none tracking-wide pt-1">
+          {displayTitle}
+        </p>
+      </div>
+
+      {/* Body Row (Squares Structure) */}
+      <div className="h-[80px] flex flex-row relative z-10 gap-0 bg-white">
+        
+        {/* Right Square: Player Image */}
+        <div className="w-[80px] h-[80px] shrink-0 bg-black relative z-20">
+             <img 
+               src={playerImage} 
+               alt={playerName}
+               className="w-full h-full object-cover"
+             />
+        </div>
+
+        {/* Left Column: Points & Info */}
+        <div className="flex-1 flex flex-col h-full relative z-10">
+            
+            {/* Top Row: Points Box (Right) & Label (Left) */}
+            <div className="h-[40px] w-full flex flex-row">
+                 {/* Points Box - appears on Right (next to image) in RTL */}
+                <div className={`w-[60px] h-full shrink-0 ${config.accentColor} flex items-center justify-center`}>
+                    <span className={`text-[28px] font-bold font-sans ${config.textColor} tracking-tight`}>
+                        {points}
+                    </span>
+                </div>
+                
+                {/* Label - appears on Left */}
+                <div className="flex-1 h-full flex items-center justify-start pr-3">
+                    <span className="text-[#191e1c] text-[15px] font-medium leading-none">
+                        مجموع النقاط
+                    </span>
+                 </div>
+            </div>
+
+            {/* Bottom Row: Player Name */}
+            <div className="h-[40px] w-full flex items-center justify-start pr-3 border-t border-gray-100/10">
+                 <span className="text-[#191e1c] text-[19px] font-medium leading-none truncate w-full text-right">
+                    {playerName}
+                </span>
+            </div>
+
+        </div>
+
+      </div>
+
+      {/* Footer Progress */}
+      <div className="h-[10px] w-full bg-white/10 flex flex-row-reverse relative">
+         <motion.div 
+            initial={{ width: "100%" }}
+            animate={{ width: "0%" }}
+            transition={{ duration: 5, ease: "linear" }}
+            className={`h-full ${config.accentColor}`}
+         />
+      </div>
+
+    </div>
+  )
+}
+
+// --- Show Fantasy Toast Function ---
+export function showFantasyToast(
+  props: FantasyToastProps & { id?: string } = { playerName: "كريم بنزيما", points: 50, type: 'goal' }
+) {
+  toast.custom(
+    () => <FantasyToastContent {...props} />,
+    {
+      id: props.id, // Use explicit ID for de-duplication
+      duration: 5000,
+      position: "top-center",
+      style: {
+        background: 'transparent',
+        border: 'none',
+        boxShadow: 'none',
+        padding: 0,
+        margin: 0,
+        width: 'auto',
+      },
+    }
+  )
+}
+
+// Shared viewing participants
+const PARTICIPANTS = [
+  { id: 1, name: "أحمد", avatar: "🧔", speaking: true, team: "home" },
+  { id: 2, name: "محمد", avatar: "👨", speaking: false, team: "away" },
+  { id: 3, name: "خالد", avatar: "🧑", speaking: false, team: "home" },
+  { id: 4, name: "سعود", avatar: "👤", speaking: true, team: "away" },
+]
+
+// --- Shared Viewing Dropdown ---
+export function SharedViewing({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [showInvite, setShowInvite] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  const handleCopyLink = () => {
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={onClose} />
+          
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
+            style={{
+              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
+              backdropFilter: 'blur(20px)',
+              WebkitBackdropFilter: 'blur(20px)',
+              borderRadius: '20px',
+              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              transformOrigin: 'bottom right'
+            }}
+            dir="rtl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="px-5 py-4 border-b border-white/10">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+                    <IconUsers className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-white font-bold text-base">Watch Party</h3>
+                    <p className="text-white/50 text-xs">{PARTICIPANTS.length} مشاهدين</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 rounded-full border border-emerald-500/30">
+                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                  <span className="text-emerald-400 text-[10px] font-bold">LIVE</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Participants */}
+            <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto hide-scrollbar">
+              {PARTICIPANTS.map((p, index) => (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className={`flex items-center gap-3 p-3 rounded-xl transition-all active:bg-white/10 ${
+                    p.speaking ? "bg-white/5" : ""
+                  }`}
+                >
+                  {/* Avatar */}
+                  <div className="relative">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
+                      p.team === "home"
+                        ? "bg-gradient-to-br from-emerald-500/30 to-emerald-600/30 border-2 border-emerald-500/30"
+                        : "bg-gradient-to-br from-blue-500/30 to-blue-600/30 border-2 border-blue-500/30"
+                    }`}>
+                      {p.avatar}
+                    </div>
+                    {p.speaking && (
+                      <motion.div
+                        animate={{ scale: [1, 1.2, 1] }}
+                        transition={{ repeat: Infinity, duration: 1 }}
+                        className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-black"
+                      >
+                        <IconMicrophone className="w-2 h-2 text-white" />
+                      </motion.div>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1">
+                    <p className="text-white text-sm font-bold">{p.name}</p>
+                    {p.speaking && (
+                      <p className="text-emerald-400 text-xs font-medium">يتحدث الآن...</p>
+                    )}
+                  </div>
+
+                  {/* Audio visualizer */}
+                  {p.speaking && (
+                    <div className="flex items-end gap-0.5 h-4">
+                      {[1, 2, 3, 4].map((bar) => (
+                        <motion.div
+                          key={bar}
+                          animate={{ height: ["20%", "100%", "40%", "80%", "20%"] }}
+                          transition={{ repeat: Infinity, duration: 0.6, delay: bar * 0.1 }}
+                          className="w-1 bg-emerald-500 rounded-full"
+                        />
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Invite Section */}
+            <AnimatePresence>
+              {showInvite && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="border-t border-white/10 overflow-hidden"
+                >
+                  <div className="p-3">
+                    <p className="text-white/50 text-xs text-center mb-3">شارك الرابط مع أصدقائك</p>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={handleCopyLink}
+                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-white/10 active:bg-white/20 rounded-xl transition-colors"
+                      >
+                        {copied ? (
+                          <>
+                            <IconCheck className="w-4 h-4 text-emerald-400" />
+                            <span className="text-emerald-400 text-sm font-bold">تم النسخ!</span>
+                          </>
+                        ) : (
+                          <>
+                            <IconLink className="w-4 h-4 text-white" />
+                            <span className="text-white text-sm font-bold">نسخ الرابط</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        className="w-10 h-10 bg-[#25D366] active:bg-[#22c55e] rounded-xl flex items-center justify-center transition-colors"
+                      >
+                        <IconBrandWhatsapp className="w-5 h-5 text-white" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Footer */}
+            <div className="p-3 border-t border-white/10 flex gap-2">
+              <button
+                onClick={() => setShowInvite(!showInvite)}
+                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all active:scale-95 ${
+                  showInvite
+                    ? "bg-white text-black"
+                    : "bg-gradient-to-r from-violet-600 to-purple-600 text-white"
+                }`}
+              >
+                <IconUserPlus className="w-4 h-4" />
+                دعوة صديق
+              </button>
+              <button
+                className="w-10 h-10 bg-red-500/20 active:bg-red-500/30 text-red-400 rounded-xl flex items-center justify-center transition-colors active:scale-95"
+              >
+                <IconMicrophoneOff className="w-5 h-5" />
+              </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}

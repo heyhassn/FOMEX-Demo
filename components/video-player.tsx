@@ -3,7 +3,34 @@
 import React from "react"
 import { useRef, useEffect, useState, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { IconPlayerPlay, IconPlayerPause, IconVolume, IconVolumeOff, IconVolume2, IconMaximize, IconMinimize, IconBallFootball, IconRectangleVertical, IconStar, IconArrowsExchange, IconDeviceTv } from "@tabler/icons-react"
+import { useDrag } from "@use-gesture/react"
+import { 
+  IconPlayerPlay, 
+  IconPlayerPause, 
+  IconMaximize, 
+  IconMinimize, 
+  IconBallFootball, 
+  IconRectangleVertical, 
+  IconStar, 
+  IconArrowsExchange, 
+  IconDeviceTv,
+  IconMessageCircle,
+  IconChartBar,
+  IconVideo,
+  IconVolume,
+  IconMoodSmile,
+  IconSettings,
+  IconCast,
+  IconShare,
+  IconTrophy,
+  IconPictureInPicture,
+  IconX
+} from "@tabler/icons-react"
+import { LiveChat } from "./live-chat"
+import { CameraOverlays, StatsOverlay, AudioControl, SharedViewing, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
+import { SettingsDropdown } from "./settings-dropdown"
+import { AlAhlyLogo } from "./alahly"
+import { AlHilalLogo } from "./alhilal"
 
 interface VideoPlayerProps {
   src: string
@@ -15,7 +42,7 @@ type EventType = 'goal' | 'yellow-card' | 'red-card' | 'missed-chance' | 'substi
 interface MatchEvent {
   id: string
   type: EventType
-  time: number // percentage position on timeline (0-100)
+  timestamp: number // seconds from start of video
   minute: string // match minute display
   team: 'home' | 'away'
   playerName: string
@@ -23,28 +50,42 @@ interface MatchEvent {
   description: string
 }
 
-// Demo match events
+// Demo match events (Synced with User Transcript - Al-Ahli vs Al-Hilal 3-3)
 const MATCH_EVENTS: MatchEvent[] = [
-  { id: '1', type: 'missed-chance', time: 8, minute: "7'", team: 'home', playerName: 'Salah', playerNumber: 11, description: 'Shot on target saved' },
-  { id: '2', type: 'goal', time: 18, minute: "17'", team: 'home', playerName: 'Ronaldo', playerNumber: 7, description: 'Goal from penalty kick' },
-  { id: '3', type: 'yellow-card', time: 28, minute: "26'", team: 'away', playerName: 'Martinez', playerNumber: 5, description: 'Tactical foul' },
-  { id: '4', type: 'goal', time: 42, minute: "39'", team: 'away', playerName: 'Messi', playerNumber: 10, description: 'Left-footed shot from outside the box' },
-  { id: '5', type: 'substitution', time: 52, minute: "48'", team: 'home', playerName: 'Vinicius Jr', playerNumber: 20, description: 'Substitution in' },
-  { id: '6', type: 'var', time: 62, minute: "58'", team: 'home', playerName: '', playerNumber: 0, description: 'VAR Review - No penalty' },
-  { id: '7', type: 'red-card', time: 72, minute: "68'", team: 'away', playerName: 'Ramos', playerNumber: 4, description: 'Second yellow card' },
-  { id: '8', type: 'goal', time: 85, minute: "82'", team: 'home', playerName: 'Haaland', playerNumber: 9, description: 'Header from corner kick' },
+  // 02:49 - Goal 1 (Hilal) - Transcript says "Hernandez" (Theo Hernandez?). User confirmed no Mitrovic.
+  { id: '1', type: 'goal', timestamp: 169, minute: "13'", team: 'away', playerName: 'ثيو هيرنانديز', playerNumber: 19, description: 'هدف هلالي أول' },
+  
+  // 06:07 - Goal 2 (Hilal) - Malcom
+  { id: '2', type: 'goal', timestamp: 367, minute: "29'", team: 'away', playerName: 'مالكوم', playerNumber: 77, description: 'الهدف الثاني' },
+  
+  // 09:35 - Goal 3 (Hilal) - Malcom (Transcript: "السالت")
+  { id: '3', type: 'goal', timestamp: 575, minute: "40'", team: 'away', playerName: 'مالكوم', playerNumber: 77, description: 'صاروخية - الهدف الثالث' },
+
+  // Artificial Yellow Card for Demo (Ahli) - Need one for testing "Yellow Card" toast
+  // Inserting at a quiet moment ~12:00 (720s) or similar. Let's put it before the comeback.
+  { id: '4', type: 'yellow-card', timestamp: 750, minute: "65'", team: 'home', playerName: 'إيبانيز', playerNumber: 3, description: 'بطاقة صفراء' },
+
+  // 15:12 - Goal 1 (Ahli) - Firas Al-Buraikan
+  { id: '5', type: 'goal', timestamp: 912, minute: "75'", team: 'home', playerName: 'فراس البريكان', playerNumber: 20, description: 'هدف تقليص الفارق' },
+
+  // 16:57 - Goal 2 (Ahli) - Ivan Toney (Transcript: "توني")
+  { id: '6', type: 'goal', timestamp: 1017, minute: "88'", team: 'home', playerName: 'إيفان توني', playerNumber: 17, description: 'رأسية الثاني' },
+
+  // 17:33 - Goal 3 (Ahli) - Demiral (Transcript: "ديميرال")
+  // 1053s
+  { id: '7', type: 'goal', timestamp: 1053, minute: "90+5'", team: 'home', playerName: 'ميريح ديميرال', playerNumber: 28, description: 'الريمونتادا - التعادل' },
 ]
 
-function EventIcon({ type, className }: { type: EventType; className?: string }) {
+function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }) {
   switch (type) {
     case 'goal':
-      return <IconBallFootball className={className} />
+      return <IconBallFootball className={className} style={{ fill: filled ? 'currentColor' : 'none' }} />
     case 'yellow-card':
-      return <IconRectangleVertical className={className} style={{ color: '#FACC15' }} />
+      return <IconRectangleVertical className={className} style={{ color: '#FACC15', fill: filled ? '#FACC15' : 'none' }} />
     case 'red-card':
-      return <IconRectangleVertical className={className} style={{ color: '#EF4444' }} />
+      return <IconRectangleVertical className={className} style={{ color: '#EF4444', fill: filled ? '#EF4444' : 'none' }} />
     case 'missed-chance':
-      return <IconStar className={className} />
+      return <IconStar className={className} style={{ fill: filled ? 'currentColor' : 'none' }} />
     case 'substitution':
       return <IconArrowsExchange className={className} />
     case 'var':
@@ -76,17 +117,17 @@ function getEventColor(type: EventType): string {
 function getEventLabel(type: EventType): string {
   switch (type) {
     case 'goal':
-      return 'GOAL'
+      return 'هدف'
     case 'yellow-card':
-      return 'Yellow Card'
+      return 'بطاقة صفراء'
     case 'red-card':
-      return 'Red Card'
+      return 'بطاقة حمراء'
     case 'missed-chance':
-      return 'Chance'
+      return 'فرصة'
     case 'substitution':
-      return 'Substitution'
+      return 'تبديل'
     case 'var':
-      return 'VAR Review'
+      return 'تقنية الفيديو'
     default:
       return ''
   }
@@ -97,34 +138,67 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(true)
-  const [isMuted, setIsMuted] = useState(true)
-  const [volume, setVolume] = useState(1)
-  const [progress, setProgress] = useState(100)
-  const [buffered, setBuffered] = useState(100)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [progress, setProgress] = useState(0) // Live progress
+  const [buffered, setBuffered] = useState(0)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [showControls, setShowControls] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [showVolumeSlider, setShowVolumeSlider] = useState(false)
   const [isSeeking, setIsSeeking] = useState(false)
-  const [isLive, setIsLive] = useState(true)
-  const [behindLiveSeconds, setBehindLiveSeconds] = useState(0)
-  const [hoveredEvent, setHoveredEvent] = useState<MatchEvent | null>(null)
+  
+  // Feature Toggles - Chat is independent, overlays share a single active state
+  const [isChatOpen, setIsChatOpen] = useState(false)
+  const [activeOverlay, setActiveOverlay] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared'>('none')
+  const [showReactions, setShowReactions] = useState(false)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+
+  // Track seen events to prevent duplicate toasts
+  const [seenEvents, setSeenEvents] = useState<Set<string>>(new Set())
+
+  // Simulated Live Logic - Demo starts just before the craziness (e.g. at 14:30 / 870s to see the comeback?)
+  // Or start at beginning. Let's start at 0 for full demo experience or keep 240 as safer start.
+  // User asked to "scan it... so match...". Let's update Start Point to near the action if we want, 
+  // but better to let user scrub. keeping 240s is fine.
+  const DEMO_START_POINT = 240
+  const [liveEdge, setLiveEdge] = useState(DEMO_START_POINT) // The "current" live moment in the video
+  const [isLive, setIsLive] = useState(true) // Are we at the live edge?
+
+  const [selectedEvent, setSelectedEvent] = useState<MatchEvent | null>(null)
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  
+  // Local Fantasy Toast State for precise positioning
+  const [fantasyToast, setFantasyToast] = useState<FantasyToastProps | null>(null)
+  const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  
+  // Ref to track liveEdge without triggering re-renders in useEffect
+  const liveEdgeRef = useRef(liveEdge)
+  useEffect(() => { liveEdgeRef.current = liveEdge }, [liveEdge])
 
   const resetHideTimeout = useCallback(() => {
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current)
     }
     setShowControls(true)
-    hideTimeoutRef.current = setTimeout(() => {
-      if (!isSeeking && !hoveredEvent) {
-        setShowControls(false)
-        setShowVolumeSlider(false)
-      }
-    }, 3000)
-  }, [isSeeking, hoveredEvent])
+    
+    // Don't auto-hide if a feature overlay is open or chat is open or settings is open
+    if (activeOverlay !== 'none' || isChatOpen || isSettingsOpen) return
+
+    const video = videoRef.current
+    
+    // Only auto-hide if playing (and video ref exists)
+    if (video && !video.paused) {
+      hideTimeoutRef.current = setTimeout(() => {
+        if (!isSeeking && !selectedEvent) {
+          setShowControls(false)
+        }
+      }, 3000) // Increased slightly for better UX
+    }
+  }, [isSeeking, selectedEvent, activeOverlay, isChatOpen, isSettingsOpen])
+
+
+  // Track initialization state: 'idle' -> 'seeking' -> 'ready'
+  const initStateRef = useRef<'idle' | 'seeking' | 'ready'>('idle')
 
   useEffect(() => {
     const video = videoRef.current
@@ -132,19 +206,125 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
 
     const handleCanPlay = () => {
       setIsLoaded(true)
+    }
+
+    const handleLoadedMetadata = () => {
       setDuration(video.duration)
-      video.play().catch(() => {})
+
+      // Only initialize once per page load
+      if (initStateRef.current === 'idle') {
+        initStateRef.current = 'seeking'
+
+        // Set initial state
+        setLiveEdge(DEMO_START_POINT)
+        setCurrentTime(DEMO_START_POINT)
+        setIsLive(true)
+
+        // Seek to the demo start point
+        video.currentTime = DEMO_START_POINT
+      }
+    }
+
+    // Handle seek completion - only autoplay after initial seek succeeds
+    const handleSeeked = () => {
+      // Only autoplay on the first seek (initial load)
+      if (initStateRef.current === 'seeking') {
+        initStateRef.current = 'ready'
+        video.play().catch(() => {
+          // Autoplay may be blocked by browser policy, that's ok - user can click play
+        })
+      }
     }
 
     const handleTimeUpdate = () => {
-      if (video.duration && !isSeeking) {
-        const currentProgress = (video.currentTime / video.duration) * 100
-        setProgress(currentProgress)
-        setCurrentTime(video.currentTime)
-        
-        const secondsBehind = video.duration - video.currentTime
-        setBehindLiveSeconds(secondsBehind)
-        setIsLive(secondsBehind < 2)
+      if (!video.duration || isSeeking) return
+
+      // Update Live Edge: If we played past the old edge, the edge moves with us
+      if (video.currentTime > liveEdgeRef.current) {
+        setLiveEdge(video.currentTime)
+      }
+
+      // Check if we are "Live" (within 3 seconds of edge)
+      const isAtLiveEdge = video.currentTime >= liveEdgeRef.current - 3
+      setIsLive(isAtLiveEdge)
+
+      // Calculate progress relative to liveEdge (0-100%)
+      const currentLiveEdge = liveEdgeRef.current
+      const currentProgress = (video.currentTime / currentLiveEdge) * 100
+      setProgress(currentProgress)
+      setCurrentTime(video.currentTime)
+      
+      // Check for events to trigger Fantasy Notification
+      // Use a small window to detect the event (e.g., within 0.5s) to avoid double firing
+      // We only care about HOME team events for this demo (AlAhly)
+      const time = video.currentTime
+      const triggeredEvent = MATCH_EVENTS.find(e => 
+        Math.abs(e.timestamp - time) < 0.5 
+      )
+
+      if (triggeredEvent && !seenEvents.has(triggeredEvent.id)) {
+          // Prevent toasts if we are watching history (not live)
+          // Allow a small buffer (e.g., 5 seconds) to consider it "Live" for notification purposes
+          const isWatchingHistory = Math.abs(video.currentTime - liveEdgeRef.current) > 5;
+          
+          if (isWatchingHistory) {
+              return; 
+          }
+
+          // Determine points based on event type
+          let points = 0
+          
+          if (triggeredEvent.type === 'goal') {
+              // Goals are +6 usually
+              points = 6 
+          } else if (triggeredEvent.type === 'yellow-card') {
+              points = -1
+          } else if (triggeredEvent.type === 'red-card') {
+              points = -3
+          } else if (triggeredEvent.type === 'missed-chance') {
+              points = -2
+          } else if (triggeredEvent.type === 'substitution') {
+                return // No toast for subs usually
+          }
+
+          if (points !== 0) {
+             // Mark as seen immediately to prevent duplicate
+             setSeenEvents(prev => {
+                const newSet = new Set(prev)
+                newSet.add(triggeredEvent.id)
+                return newSet
+             })
+
+             // Determine image based on player name (Mock logic)
+             // Default to shadcn placeholder
+             let playerImage = "https://github.com/shadcn.png"
+             
+             // Local matches from /public/players
+             if (triggeredEvent.playerName.includes("هيرنانديز")) playerImage = "/players/Theo Hernández.png"
+             else if (triggeredEvent.playerName.includes("مالكوم")) playerImage = "/players/Malcom.png"
+             else if (triggeredEvent.playerName.includes("توني")) playerImage = "/players/Ivan Toney.png"
+             else if (triggeredEvent.playerName.includes("ديميرال")) playerImage = "/players/Merih Demiral.png"
+             // Others keep default or external for now
+             else if (triggeredEvent.playerName.includes("بنزيما")) playerImage = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Karim_Benzema_2022.jpg/800px-Karim_Benzema_2022.jpg"
+             else if (triggeredEvent.playerName.includes("البريكان")) playerImage = "https://img.a.transfermarkt.technology/portrait/big/467773-1669288252.jpg?lm=1"
+
+             // Clear existing timeout
+             if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
+             
+             // Show toast locally
+             setFantasyToast({
+               playerName: triggeredEvent.playerName,
+               points: Math.abs(points), 
+               type: triggeredEvent.type as any,
+               title: triggeredEvent.type === 'goal' ? "لاعبك سجّل هدفًــا!" : undefined,
+               playerImage: playerImage
+             })
+
+             // Auto hide after 5 seconds
+             toastTimeoutRef.current = setTimeout(() => {
+                 setFantasyToast(null)
+             }, 5000)
+          }
       }
     }
 
@@ -155,11 +335,17 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
       }
     }
 
-    const handlePlay = () => setIsPlaying(true)
-    const handlePause = () => setIsPlaying(false)
-    const handleLoadedMetadata = () => {
-      setDuration(video.duration)
-      video.currentTime = video.duration - 0.1
+    const handlePlay = () => {
+      setIsPlaying(true)
+      resetHideTimeout()
+    }
+    const handlePause = () => {
+      setIsPlaying(false) 
+      resetHideTimeout()
+    }
+    const handleEnded = () => {
+        // Reload the page to reset the demo state
+        window.location.reload()
     }
 
     video.addEventListener("canplaythrough", handleCanPlay)
@@ -167,7 +353,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     video.addEventListener("progress", handleProgress)
     video.addEventListener("play", handlePlay)
     video.addEventListener("pause", handlePause)
+    video.addEventListener("ended", handleEnded)
     video.addEventListener("loadedmetadata", handleLoadedMetadata)
+    video.addEventListener("seeked", handleSeeked)
 
     resetHideTimeout()
 
@@ -178,9 +366,11 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
       video.removeEventListener("play", handlePlay)
       video.removeEventListener("pause", handlePause)
       video.removeEventListener("loadedmetadata", handleLoadedMetadata)
+      video.removeEventListener("seeked", handleSeeked)
+      video.removeEventListener("ended", handleEnded)
       if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
     }
-  }, [resetHideTimeout, isSeeking])
+  }, [resetHideTimeout])
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -199,62 +389,86 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
       video.pause()
     }
     resetHideTimeout()
+    setSelectedEvent(null)
   }
 
-  const toggleMute = () => {
-    const video = videoRef.current
-    if (!video) return
-    video.muted = !video.muted
-    setIsMuted(video.muted)
-    resetHideTimeout()
-  }
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const video = videoRef.current
-    if (!video) return
-    const newVolume = parseFloat(e.target.value)
-    video.volume = newVolume
-    setVolume(newVolume)
-    if (newVolume === 0) {
-      video.muted = true
-      setIsMuted(true)
-    } else if (isMuted) {
-      video.muted = false
-      setIsMuted(false)
-    }
-    resetHideTimeout()
-  }
-
-  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
     const video = videoRef.current
     const progressBar = progressRef.current
     if (!video || !progressBar) return
 
     const rect = progressBar.getBoundingClientRect()
-    const clickPosition = (e.clientX - rect.left) / rect.width
-    const newTime = clickPosition * video.duration
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX
+    const clickPosition = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width))
+    const newTime = clickPosition * liveEdge
+    
     video.currentTime = newTime
-    setProgress(clickPosition * 100)
+    setProgress((newTime / liveEdge) * 100)
     setCurrentTime(newTime)
+    
+    // Auto-update isLive
+    setIsLive(newTime >= liveEdge - 3)
+    
     resetHideTimeout()
+    setSelectedEvent(null)
   }
 
-  const jumpToEvent = (event: MatchEvent) => {
+  // Drag-to-seek gesture binding
+  const bindDrag = useDrag(
+    ({ xy: [x], first, last, event }) => {
+      event?.stopPropagation()
+      const progressBar = progressRef.current
+      const video = videoRef.current
+      if (!progressBar || !video) return
+
+      const rect = progressBar.getBoundingClientRect()
+      const dragPosition = Math.max(0, Math.min(1, (x - rect.left) / rect.width))
+      const newTime = dragPosition * liveEdge
+
+      if (first) {
+        setIsSeeking(true)
+      }
+
+      // Update visual feedback during drag
+      setProgress((newTime / liveEdge) * 100)
+
+      if (last) {
+        video.currentTime = newTime
+        setCurrentTime(newTime)
+        setIsLive(newTime >= liveEdge - 3)
+        setIsSeeking(false)
+        resetHideTimeout()
+      }
+    },
+    { 
+      filterTaps: true,
+      pointer: { touch: true }
+    }
+  )
+
+
+  const handleEventClick = (event: MatchEvent, e: React.MouseEvent) => {
+    e.stopPropagation()
+    // Cannot click future events (they shouldn't be rendered, but double check)
+    if (event.timestamp > liveEdge) return
+
+    setSelectedEvent(selectedEvent?.id === event.id ? null : event)
+    
     const video = videoRef.current
     if (!video) return
-    const newTime = (event.time / 100) * video.duration
-    video.currentTime = newTime
-    video.play()
+    video.currentTime = event.timestamp
+    if (!isPlaying) video.play()
     resetHideTimeout()
   }
 
   const jumpToLive = () => {
     const video = videoRef.current
     if (!video) return
-    video.currentTime = video.duration - 0.1
+    video.currentTime = liveEdge
     video.play()
     setIsLive(true)
     resetHideTimeout()
+    setSelectedEvent(null)
   }
 
   const toggleFullscreen = async () => {
@@ -273,287 +487,403 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     resetHideTimeout()
   }
 
-  const VolumeIcon = isMuted || volume === 0 ? IconVolumeOff : volume < 0.5 ? IconVolume2 : IconVolume
+  const toggleChat = () => {
+    setIsChatOpen(current => !current)
+  }
+
+  const toggleOverlay = (overlay: 'stats' | 'cameras' | 'audio' | 'shared') => {
+    setActiveOverlay(current => current === overlay ? 'none' : overlay)
+  }
 
   return (
     <motion.div
       ref={containerRef}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: isLoaded ? 1 : 0 }}
-      transition={{ duration: 0.4 }}
-      className="relative w-full h-full bg-black overflow-hidden group"
-      onMouseMove={handleInteraction}
-      onTouchStart={handleInteraction}
+      className="w-full h-full bg-black overflow-hidden font-sans select-none flex"
+      style={{ touchAction: 'manipulation' }}
     >
-      {/* Video Element */}
-      <div className="relative w-full h-full">
-        <video
-          ref={videoRef}
-          src={src}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="w-full h-full object-contain bg-black cursor-pointer"
-          onClick={togglePlay}
-        />
-
-        {/* LIVE Badge - Top Left */}
-        <AnimatePresence>
-          {showControls && isLoaded && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-4 left-4"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-lg px-3 py-1.5">
-                  <div className={`w-2.5 h-2.5 rounded-full ${isLive ? 'bg-red-500 animate-pulse' : 'bg-neutral-400'}`} />
-                  <span className="text-white text-sm font-bold tracking-wide">
-                    {isLive ? 'LIVE' : `${Math.floor(behindLiveSeconds)}s behind`}
-                  </span>
-                </div>
-                {/* Match Score */}
-                <div className="flex items-center gap-2 bg-black/70 backdrop-blur-sm rounded-lg px-3 py-1.5">
-                  <span className="text-white text-sm font-bold">HOME 2 - 1 AWAY</span>
-                  <span className="text-neutral-400 text-sm">82'</span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Event Popup on Hover */}
-        <AnimatePresence>
-          {hoveredEvent && showControls && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              transition={{ duration: 0.15 }}
-              className="absolute bottom-28 left-1/2 -translate-x-1/2 z-50"
-              style={{ left: `${hoveredEvent.time}%`, transform: `translateX(-50%)` }}
-            >
-              <div className="bg-neutral-900/95 backdrop-blur-sm rounded-xl p-4 shadow-2xl border border-white/10 min-w-[240px]">
-                <div className="flex items-start gap-3">
-                  <div className={`p-2 rounded-lg ${getEventColor(hoveredEvent.type)}`}>
-                    <EventIcon type={hoveredEvent.type} className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-white font-bold text-sm">{getEventLabel(hoveredEvent.type)}</span>
-                      <span className="text-neutral-400 text-xs">{hoveredEvent.minute}</span>
-                    </div>
-                    {hoveredEvent.playerName && (
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${hoveredEvent.team === 'home' ? 'bg-blue-600' : 'bg-green-600'}`}>
-                          {hoveredEvent.playerNumber}
-                        </span>
-                        <span className="text-white text-sm font-medium">{hoveredEvent.playerName}</span>
-                      </div>
-                    )}
-                    <p className="text-neutral-400 text-xs">{hoveredEvent.description}</p>
-                  </div>
-                </div>
-                {/* Tooltip arrow */}
-                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-neutral-900/95 rotate-45 border-r border-b border-white/10" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Center Play/Pause Indicator */}
-        <AnimatePresence>
-          {!isPlaying && showControls && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-            >
-              <div className="w-20 h-20 rounded-full bg-black/60 flex items-center justify-center">
-                <IconPlayerPlay className="w-10 h-10 text-white ml-1" fill="white" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Bottom Gradient Overlay */}
-        <AnimatePresence>
-          {showControls && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none"
+      {/* Main Video Area */}
+      <div className="relative flex-1 h-full min-w-0 bg-black group/video">
+          
+        {/* Video Element */}
+        <div 
+            className="absolute inset-0 w-full h-full" 
+            onClick={() => {
+            setSelectedEvent(null)
+            // Tap video to toggle controls visibility
+            if (showControls) {
+                if (activeOverlay === 'none') {
+                if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
+                setShowControls(false)
+                } else {
+                setActiveOverlay('none')
+                }
+            } else {
+                resetHideTimeout()
+            }
+            }}
+        >
+            <video
+            ref={videoRef}
+            src={src}
+            playsInline
+            preload="auto"
+            className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
             />
-          )}
-        </AnimatePresence>
 
-        {/* Controls Container */}
-        <AnimatePresence>
-          {showControls && isLoaded && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-x-0 bottom-0 px-4 pb-4 pt-8 sm:px-6 sm:pb-6"
-            >
-              {/* Progress Bar with Event Markers */}
-              <div className="relative mb-4">
-                {/* Event Markers - positioned above the progress bar */}
-                <div className="absolute -top-8 inset-x-0 h-8 pointer-events-none">
-                  {MATCH_EVENTS.map((event) => (
-                    <button
-                      key={event.id}
-                      type="button"
-                      className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-auto transition-transform hover:scale-125 focus:outline-none"
-                      style={{ left: `${event.time}%` }}
-                      onClick={() => jumpToEvent(event)}
-                      onMouseEnter={() => setHoveredEvent(event)}
-                      onMouseLeave={() => setHoveredEvent(null)}
-                      aria-label={`${getEventLabel(event.type)} at ${event.minute}`}
-                    >
-                      <div className={`p-1.5 rounded-full ${getEventColor(event.type)} shadow-lg`}>
-                        <EventIcon type={event.type} className="w-4 h-4" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
+            {/* Feature Overlays */}
+            <AnimatePresence>
+                <CameraOverlays key="cameras" isOpen={activeOverlay === 'cameras'} onClose={() => setActiveOverlay('none')} />
+                <StatsOverlay key="stats" isOpen={activeOverlay === 'stats'} onClose={() => setActiveOverlay('none')} />
+                <AudioControl key="audio" isOpen={activeOverlay === 'audio'} onClose={() => setActiveOverlay('none')} />
+                <SharedViewing key="shared" isOpen={activeOverlay === 'shared'} onClose={() => setActiveOverlay('none')} />
+            </AnimatePresence>
 
-                {/* Progress Bar */}
-                <div
-                  ref={progressRef}
-                  className="relative h-1.5 group/progress cursor-pointer hover:h-2 transition-all rounded-full"
-                  onClick={handleProgressClick}
+            {/* Selected Event Popup - Premium Design */}
+            <AnimatePresence>
+            {selectedEvent && showControls && (
+                <motion.div
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.2, type: "spring", stiffness: 300, damping: 25 }}
+                className="absolute bottom-36 z-50 pointer-events-none"
+                style={{ left: `${(selectedEvent.timestamp / liveEdge) * 100}%` }}
+                dir="rtl"
                 >
-                  {/* Background */}
-                  <div className="absolute inset-0 bg-white/20 rounded-full" />
-                  
-                  {/* Buffered */}
-                  <div
-                    className="absolute inset-y-0 left-0 bg-white/40 rounded-full"
-                    style={{ width: `${buffered}%` }}
-                  />
-                  
-                  {/* Progress */}
-                  <div
-                    className={`absolute inset-y-0 left-0 rounded-full transition-colors ${
-                      isLive ? 'bg-red-600' : 'bg-neutral-400'
-                    }`}
-                    style={{ width: `${progress}%` }}
-                  />
-                  
-                  {/* Live Edge Indicator */}
-                  <div className="absolute top-1/2 right-0 -translate-y-1/2 w-4 h-4 bg-red-600 rounded-full animate-pulse shadow-lg shadow-red-500/50" />
-                  
-                  {/* Scrubber */}
-                  <div
-                    className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full opacity-0 group-hover/progress:opacity-100 transition-opacity shadow-lg ${
-                      isLive ? 'bg-red-600' : 'bg-white'
-                    }`}
-                    style={{ left: `calc(${progress}% - 8px)` }}
-                  />
-                </div>
-              </div>
+                {/* Tooltip Content */}
+                <div className="relative -translate-x-1/2 min-w-[220px]">
+                    <div className="shadow-2xl text-right font-sans bg-[#191E1C]">
+                        {/* Top Row: Event Info */}
+                        <div className="flex items-center justify-between px-3 py-2.5 bg-[#191E1C] gap-4">
+                            <div className="flex items-center justify-center w-7 h-7 shrink-0">
+                                {selectedEvent.team === 'home' ? (
+                                    <AlAhlyLogo className="w-full h-full" />
+                                ) : (
+                                    <AlHilalLogo className="w-full h-full" />
+                                )}
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <span className="text-[13px] font-medium text-white/90 leading-none pt-0.5">{getEventLabel(selectedEvent.type)}</span>
+                                <span className="text-[18px] font-bold text-white tracking-tight leading-none pt-0.5">{selectedEvent.minute}</span>
+                            </div>
+                        </div>
 
-              {/* Controls Row */}
-              <div className="flex items-center justify-between gap-2 sm:gap-4">
-                {/* Left Controls */}
-                <div className="flex items-center gap-1 sm:gap-2">
-                  {/* Play/Pause */}
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    className="p-2 text-white hover:bg-white/10 rounded-full transition-colors touch-manipulation"
-                    aria-label={isPlaying ? "Pause" : "Play"}
-                  >
-                    {isPlaying ? (
-                      <IconPlayerPause className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
-                    ) : (
-                      <IconPlayerPlay className="w-6 h-6 sm:w-7 sm:h-7" fill="white" />
-                    )}
-                  </button>
+                        {/* Bottom Row: Player Info */}
+                        <div className="flex items-stretch bg-[#EEF2F7] h-[46px]">
+                            {/* Number Box - Always Green as per request */}
+                            <div className="w-[46px] flex items-center justify-center bg-[#06FF76] text-[#191E1C] font-bold text-lg shrink-0">
+                                {selectedEvent.playerNumber > 0 ? selectedEvent.playerNumber : '-'}
+                            </div>
 
-                  {/* Volume */}
-                  <div
-                    className="relative flex items-center"
-                    onMouseEnter={() => setShowVolumeSlider(true)}
-                    onMouseLeave={() => setShowVolumeSlider(false)}
-                  >
-                    <button
-                      type="button"
-                      onClick={toggleMute}
-                      className="p-2 text-white hover:bg-white/10 rounded-full transition-colors touch-manipulation"
-                      aria-label={isMuted ? "Unmute" : "Mute"}
-                    >
-                      <VolumeIcon className="w-6 h-6 sm:w-7 sm:h-7" />
-                    </button>
-
-                    {/* Volume Slider */}
-                    <div
-                      className={`overflow-hidden transition-all duration-200 ${
-                        showVolumeSlider ? "w-24 opacity-100 ml-1" : "w-0 opacity-0"
-                      }`}
-                    >
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={isMuted ? 0 : volume}
-                        onChange={handleVolumeChange}
-                        className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full"
-                        aria-label="Volume"
-                      />
+                            {/* Divider would be implicit by background difference, but here we just have layout */}
+                            
+                            <div className="flex-1 flex items-center justify-start px-3">
+                                <span className="text-[15px] font-bold text-[#191E1C] leading-none truncate pt-0.5">
+                                    {selectedEvent.playerName || "اسم اللاعب"}
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                  </div>
 
-                  {/* Live Badge / Jump to Live Button */}
-                  <button
-                    type="button"
-                    onClick={jumpToLive}
-                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full transition-all touch-manipulation ml-2 font-bold text-sm ${
-                      isLive 
-                        ? 'bg-red-600 text-white cursor-default shadow-lg shadow-red-500/30' 
-                        : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700 hover:text-white border border-neutral-600'
-                    }`}
-                    disabled={isLive}
-                    aria-label={isLive ? "Watching live" : "Jump to live"}
-                  >
-                    <div className={`w-2 h-2 rounded-full ${isLive ? 'bg-white' : 'bg-red-500 animate-pulse'}`} />
-                    <span className="uppercase tracking-wider">
-                      {isLive ? 'Live' : 'Go Live'}
-                    </span>
-                  </button>
+                    {/* Chevron / Pointer */}
+                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#EEF2F7] rotate-45 shadow-sm transform translate-y-[-1px]" />
                 </div>
+                </motion.div>
+            )}
+            </AnimatePresence>
 
-                {/* Right Controls */}
-                <div className="flex items-center gap-2">
-                  {/* Fullscreen */}
-                  <button
-                    type="button"
-                    onClick={toggleFullscreen}
-                    className="p-2 text-white hover:bg-white/10 rounded-full transition-colors touch-manipulation"
-                    aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  >
-                    {isFullscreen ? (
-                      <IconMinimize className="w-6 h-6 sm:w-7 sm:h-7" />
+            {/* Center Play/Pause Button - Restored */}
+            <AnimatePresence>
+            {showControls && (
+                <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+                transition={{ duration: 0.2 }}
+                className="absolute inset-0 flex items-center justify-center z-40 pointer-events-none"
+                >
+                <button
+                    onClick={(e) => {
+                    e.stopPropagation()
+                    togglePlay()
+                    }}
+                    className="w-20 h-20 rounded-full bg-black/40 flex items-center justify-center backdrop-blur-sm border border-white/10 pointer-events-auto hover:bg-black/60 active:scale-95 transition-all group-hover/video:scale-110"
+                >
+                    {!isPlaying ? (
+                    <IconPlayerPlay className="w-10 h-10 text-white ml-1" fill="white" />
                     ) : (
-                      <IconMaximize className="w-6 h-6 sm:w-7 sm:h-7" />
+                    <IconPlayerPause className="w-10 h-10 text-white" fill="white" />
                     )}
-                  </button>
+                </button>
+                </motion.div>
+            )}
+            </AnimatePresence>
+
+            {/* Top Gradient Overlay */}
+            <AnimatePresence>
+            {showControls && (
+                <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/80 to-transparent pointer-events-none"
+                />
+            )}
+            </AnimatePresence>
+
+            {/* Top Bar - Title Only */}
+            <AnimatePresence>
+                {showControls && (
+                    <motion.div 
+                        initial={{ y: -20, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: -20, opacity: 0 }}
+                        className="absolute top-0 left-0 right-0 p-6 flex items-center justify-between z-50 pointer-events-auto"
+                    >
+                        {/* Left: Exit + Actions */}
+                        <div className="flex items-center gap-[2px] text-white">
+                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" aria-label="Close">
+                                <IconX className="w-6 h-6" />
+                            </button>
+                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" aria-label="Cast">
+                                <IconCast className="w-6 h-6" />
+                            </button>
+                            <button 
+                                onClick={() => {
+                                    const video = videoRef.current
+                                    if (video && document.pictureInPictureEnabled) {
+                                        if (document.pictureInPictureElement) {
+                                            document.exitPictureInPicture()
+                                        } else {
+                                            video.requestPictureInPicture()
+                                        }
+                                    }
+                                }}
+                                className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" 
+                                aria-label="Picture in Picture"
+                            >
+                                <IconPictureInPicture className="w-6 h-6" />
+                            </button>
+                            <button 
+                                onClick={() => setIsSettingsOpen(prev => !prev)}
+                                className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" 
+                                aria-label="Settings"
+                            >
+                                <IconSettings className="w-6 h-6" />
+                            </button>
+                        </div>
+
+                        {/* Right: Title Only */}
+                        <div className="flex items-center gap-3">
+                            <h1 className="text-white font-bold text-[16px] drop-shadow-md tracking-tight">الأهلي vs الهلال</h1>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Bottom Gradient Overlay */}
+            <AnimatePresence>
+            {showControls && (
+                <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/80 to-transparent pointer-events-none"
+                />
+            )}
+            </AnimatePresence>
+
+            {/* Controls Container */}
+            <AnimatePresence>
+            {showControls && isLoaded && (
+                <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ duration: 0.15 }}
+                className="absolute inset-x-0 bottom-0 px-8 pb-8 pt-12 z-50"
+                onClick={(e) => e.stopPropagation()} 
+                >
+                <div className="flex flex-col gap-4">
+                    {/* Progress Bar with Event ICONS */}
+                    <div className="relative px-3 mb-2">
+                    {/* Event Markers - filtered by liveEdge */}
+                    <div className="absolute inset-x-3 -top-8 bottom-0 pointer-events-none z-20">
+                        {MATCH_EVENTS.map((event) => {
+                        if (event.timestamp > liveEdge) return null
+                        return (
+                            <motion.div
+                            key={event.id}
+                            initial={{ scale: 0, opacity: 0, y: 10 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            className="absolute top-0 bottom-0 -translate-x-1/2 z-30 flex flex-col items-center justify-end pb-1 gap-1"
+                            style={{ left: `${(event.timestamp / liveEdge) * 100}%` }}
+                            >
+                            {/* Floating Icon */}
+                            <button
+                                type="button"
+                                onClick={(e) => handleEventClick(event, e)}
+                                className="transform transition-transform hover:scale-125 cursor-pointer pointer-events-auto pb-2"
+                            >
+                                <EventIcon type={event.type} className="w-5 h-5 drop-shadow-md text-white" filled />
+                            </button>
+                            
+                            {/* Dot on timeline */}
+                            <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
+                            </motion.div>
+                        )
+                        })}
+                    </div>
+
+                    {/* Progress Bar Track */}
+                    <div
+                        ref={progressRef}
+                        {...bindDrag()}
+                        className="relative h-1.5 cursor-pointer rounded-full bg-white/20 touch-none group hover:h-2 transition-all duration-200"
+                        onClick={handleProgressClick}
+                    >
+                        {/* Buffer bar */}
+                        <div
+                        className="absolute h-full bg-white/30 rounded-full pointer-events-none"
+                        style={{ width: `${Math.min(buffered * (duration / liveEdge), 100)}%` }}
+                        />
+
+                        {/* Progress Fill */}
+                        <div
+                        className="absolute h-full rounded-full bg-[#f14242] pointer-events-none relative" // Youtube red style
+                        style={{ width: `${progress}%` }}
+                        >
+                            {/* Glowing tip */}
+                            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-[#f14242] rounded-full shadow-[0_0_10px_2px_rgba(241,66,66,0.6)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+
+                        {/* Scrubber Thumb */}
+                        <div
+                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full shadow-lg bg-[#f14242] scale-0 group-hover:scale-100 transition-transform duration-200 pointer-events-none"
+                        style={{ left: `${progress}%` }}
+                        />
+
+                    </div>
+                    </div>
+
+                    {/* Controls Row - New Layout via Flex */}
+                    <div className="flex items-center justify-between pointer-events-auto">
+                        
+                        {/* Left: Play/Pause, Live Indicator/Button */}
+                        <div className="flex items-center gap-4">
+                            <button onClick={togglePlay} className="hover:text-gray-300 text-white transition-colors">
+                                {isPlaying ? <IconPlayerPause className="w-7 h-7" fill="currentColor" /> : <IconPlayerPlay className="w-7 h-7" fill="currentColor" />}
+                            </button>
+                            
+                            {/* Smart Live Indicator - Shows status when live, becomes button when behind */}
+                            {isLive ? (
+                                <div className="text-white text-sm font-medium tracking-wide">
+                                    <span className="text-red-500">•</span> مباشر
+                                </div>
+                            ) : (
+                                <button 
+                                    onClick={jumpToLive} 
+                                    className="text-xs font-bold text-black bg-white px-3 py-1.5 rounded-full hover:bg-gray-200 transition-colors"
+                                >
+                                    العودة للمباشر
+                                </button>
+                            )}
+                        </div>
+
+
+                        {/* Right: Feature Toggles + Fullscreen */}
+                        <div className="flex items-center gap-3">
+
+
+                            {/* Feature Icons */}
+                            <div className="flex items-center gap-[2px] bg-white/10 backdrop-blur-md rounded-full px-1 py-1 border border-white/5">
+                                <button 
+                                    onClick={toggleChat}
+                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${isChatOpen ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
+                                    aria-label="Chat"
+                                >
+                                    <IconMessageCircle className="w-5 h-5" />
+                                </button>
+                                <button 
+                                    onClick={() => toggleOverlay('stats')}
+                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'stats' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
+                                    aria-label="Stats"
+                                >
+                                    <IconChartBar className="w-5 h-5" />
+                                </button>
+                                 <button 
+                                    onClick={() => toggleOverlay('cameras')}
+                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'cameras' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
+                                    aria-label="Cameras"
+                                >
+                                    <IconVideo className="w-5 h-5" />
+                                </button>
+                                <button 
+                                    onClick={() => toggleOverlay('audio')}
+                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'audio' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
+                                    aria-label="Audio"
+                                >
+                                    <IconVolume className="w-5 h-5" />
+                                </button>
+                                <button 
+                                    onClick={() => toggleOverlay('shared')}
+                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'shared' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
+                                    aria-label="Shared Viewing"
+                                >
+                                    <IconShare className="w-5 h-5" />
+                                </button>
+                            </div>
+
+                            <button onClick={toggleFullscreen} className="p-3 min-w-11 min-h-11 flex items-center justify-center text-white hover:scale-110 transition-transform">
+                                {isFullscreen ? <IconMinimize className="w-6 h-6" /> : <IconMaximize className="w-6 h-6" />}
+                            </button>
+                        </div>
+                    </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                </motion.div>
+            )}
+            </AnimatePresence>
+
+            {/* Local Fantasy Toast - Positioned Bottom Right above controls */}
+            <AnimatePresence>
+                {fantasyToast && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 50, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        className="absolute bottom-36 right-6 z-40"
+                    >
+                        <FantasyToastContent {...fantasyToast} />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            
+            <SettingsDropdown 
+                isOpen={isSettingsOpen} 
+                onClose={() => setIsSettingsOpen(false)} 
+            />
+        </div>
       </div>
+
+      {/* Side Chat Panel - Resizes Video */}
+      <AnimatePresence>
+        {isChatOpen && (
+           <motion.div
+             onClick={(e) => e.stopPropagation()}
+             initial={{ width: 0, opacity: 0 }}
+             animate={{ width: 360, opacity: 1 }}
+             exit={{ width: 0, opacity: 0 }}
+             transition={{ duration: 0.3, ease: 'easeInOut' }}
+             className="relative h-full border-l border-white/10"
+           >
+              <LiveChat isOpen={true} onClose={() => setIsChatOpen(false)} />
+           </motion.div>
+        )}
+      </AnimatePresence>
+
     </motion.div>
   )
 }
+

@@ -1,6 +1,7 @@
 import React from "react"
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
+import { Toaster } from 'sonner'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -25,6 +26,19 @@ export default function RootLayout({
     <html lang="ar" dir="ltr">
       <body className="font-sans antialiased overflow-hidden">
         {children}
+        <Toaster
+          position="top-center"
+          expand={false}
+          richColors
+          toastOptions={{
+            style: {
+              background: 'transparent',
+              border: 'none',
+              boxShadow: 'none',
+              padding: 0,
+            },
+          }}
+        />
         <Analytics />
       </body>
     </html>

@@ -156,6 +156,26 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Vaul drawer animation override - smooth close without stutter */
+[vaul-drawer] {
+  --transition-duration: 0.3s;
+  transition: transform var(--transition-duration) cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+[vaul-drawer-wrapper] {
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+[vaul-overlay] {
+  transition: opacity 0.3s ease-out !important;
+}
+
+/* Force smooth animation on all drawer-related transforms */
+[data-vaul-drawer],
+[data-vaul-drawer-wrapper] {
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -165,5 +185,78 @@
     @apply bg-background text-foreground;
     height: 100%;
     width: 100%;
+  }
+
+  /* Custom minimal scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Safe area padding for iOS */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Touch action utilities */
+  .touch-none {
+    touch-action: none;
+  }
+
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+
+  .touch-pan-x {
+    touch-action: pan-x;
+  }
+
+  /* Prevent text selection on touch */
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Smooth momentum scrolling */
+  .scroll-smooth {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  /* Prevent overscroll bounce */
+  .overscroll-contain {
+    overscroll-behavior: contain;
   }
 }
