@@ -79,7 +79,7 @@ const MATCH_EVENTS: MatchEvent[] = [
 function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }) {
   switch (type) {
     case 'goal':
-      return <IconBallFootball className={className} style={{ fill: filled ? 'white' : 'none', color: filled ? '#191E1C' : 'currentColor' }} />
+      return <IconBallFootball className={className} />
     case 'yellow-card':
       return <IconRectangleVertical className={className} style={{ color: '#FACC15', fill: filled ? '#FACC15' : 'none' }} />
     case 'red-card':
@@ -538,59 +538,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                 <SharedViewing key="shared" isOpen={activeOverlay === 'shared'} onClose={() => setActiveOverlay('none')} />
             </AnimatePresence>
 
-            {/* Selected Event Popup - Premium Design */}
-            <AnimatePresence>
-            {selectedEvent && showControls && (
-                <motion.div
-                initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                transition={{ duration: 0.2, type: "spring", stiffness: 300, damping: 25 }}
-                className="absolute bottom-36 z-50 pointer-events-none"
-                style={{ left: `${(selectedEvent.timestamp / liveEdge) * 100}%` }}
-                dir="rtl"
-                >
-                {/* Tooltip Content */}
-                <div className="relative -translate-x-1/2 min-w-[220px]">
-                    <div className="shadow-2xl text-right font-sans bg-[#191E1C]">
-                        {/* Top Row: Event Info */}
-                        <div className="flex items-center justify-between px-3 py-2.5 bg-[#191E1C] gap-4">
-                            <div className="flex items-center justify-center w-7 h-7 shrink-0">
-                                {selectedEvent.team === 'home' ? (
-                                    <AlAhlyLogo className="w-full h-full" />
-                                ) : (
-                                    <AlHilalLogo className="w-full h-full" />
-                                )}
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <span className="text-[13px] font-medium text-white/90 leading-none pt-0.5">{getEventLabel(selectedEvent.type)}</span>
-                                <span className="text-[18px] font-bold text-white tracking-tight leading-none pt-0.5">{selectedEvent.minute}</span>
-                            </div>
-                        </div>
 
-                        {/* Bottom Row: Player Info */}
-                        <div className="flex items-stretch bg-[#EEF2F7] h-[46px]">
-                            {/* Number Box - Always Green as per request */}
-                            <div className="w-[46px] flex items-center justify-center bg-[#06FF76] text-[#191E1C] font-bold text-lg shrink-0">
-                                {selectedEvent.playerNumber > 0 ? selectedEvent.playerNumber : '-'}
-                            </div>
-
-                            {/* Divider would be implicit by background difference, but here we just have layout */}
-                            
-                            <div className="flex-1 flex items-center justify-start px-3">
-                                <span className="text-[15px] font-bold text-[#191E1C] leading-none truncate pt-0.5">
-                                    {selectedEvent.playerName || "اسم اللاعب"}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Chevron / Pointer */}
-                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#EEF2F7] rotate-45 shadow-sm transform translate-y-[-1px]" />
-                </div>
-                </motion.div>
-            )}
-            </AnimatePresence>
 
             {/* Center Play/Pause Button - Restored */}
             <AnimatePresence>
@@ -717,9 +665,60 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             key={event.id}
                             initial={{ scale: 0, opacity: 0, y: 10 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
-                            className="absolute top-0 bottom-0 -translate-x-1/2 z-30 flex flex-col items-center justify-end pb-1 gap-1"
+                            className="absolute top-0 bottom-0 -translate-x-1/2 z-30 flex flex-col items-center justify-end pb-3 gap-1"
                             style={{ left: `${(event.timestamp / liveEdge) * 100}%` }}
                             >
+                            {/* Selected Event Popup - Moved to Timeline for Perfect Alignment */}
+                            <AnimatePresence>
+                            {selectedEvent?.id === event.id && showControls && (
+                                <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                transition={{ duration: 0.2, type: "spring", stiffness: 300, damping: 25 }}
+                                className="mb-3 z-50 pointer-events-none"
+                                onClick={(e) => e.stopPropagation()}
+                                >
+                                {/* Tooltip Content */}
+                                <div className="relative min-w-[220px]" dir="rtl">
+                                    <div className="shadow-2xl text-right font-sans bg-[#191E1C]">
+                                        {/* Top Row: Event Info */}
+                                        <div className="flex items-center justify-between px-3 py-2.5 bg-[#191E1C] gap-4">
+                                            <div className="flex items-center justify-center w-7 h-7 shrink-0">
+                                                {event.team === 'home' ? (
+                                                    <AlAhlyLogo className="w-full h-full" />
+                                                ) : (
+                                                    <AlHilalLogo className="w-full h-full" />
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-[13px] font-medium text-white/90 leading-none pt-0.5">{getEventLabel(event.type)}</span>
+                                                <span className="text-[18px] font-bold text-white tracking-tight leading-none pt-0.5">{event.minute}</span>
+                                            </div>
+                                        </div>
+
+                                        {/* Bottom Row: Player Info */}
+                                        <div className="flex items-stretch bg-[#EEF2F7] h-[46px]">
+                                            {/* Number Box - Always Green as per request */}
+                                            <div className="w-[46px] flex items-center justify-center bg-[#06FF76] text-[#191E1C] font-bold text-lg shrink-0">
+                                                {event.playerNumber > 0 ? event.playerNumber : '-'}
+                                            </div>
+                                            
+                                            <div className="flex-1 flex items-center justify-start px-3">
+                                                <span className="text-[15px] font-bold text-[#191E1C] leading-none truncate pt-0.5">
+                                                    {event.playerName || "اسم اللاعب"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Chevron / Pointer */}
+                                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-[#EEF2F7] rotate-45 transform translate-y-[-1px]" />
+                                </div>
+                                </motion.div>
+                            )}
+                            </AnimatePresence>
+
                             {/* Floating Icon */}
                             <button
                                 type="button"

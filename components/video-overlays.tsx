@@ -70,19 +70,12 @@ export function CameraOverlays({ isOpen, onClose }: { isOpen: boolean; onClose: 
             {/* Header */}
             <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                  <IconVideo className="w-5 h-5 text-white" />
-                </div>
+
                 <div>
                   <h3 className="text-white font-bold text-base">زوايا الكاميرا</h3>
                 </div>
               </div>
-              <button
-                onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
-              >
-                <IconX className="w-4 h-4 text-white" />
-              </button>
+
             </div>
 
             {/* Camera Grid */}
@@ -288,24 +281,25 @@ export function StatsOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: ()
   )
 }
 
-// Audio tracks data
-const AUDIO_TRACKS = [
-  { id: "main", name: "المعلق الرئيسي", subtitle: "Arabic Commentary", icon: IconMicrophone, color: "from-amber-500 to-orange-500" },
-  { id: "crowd", name: "صوت الجمهور", subtitle: "Stadium Atmosphere", icon: IconUsers, color: "from-emerald-500 to-teal-500" },
-  { id: "field", name: "أصوات الملعب", subtitle: "Field Audio", icon: IconHeadphones, color: "from-purple-500 to-pink-500" },
+// Commentators data
+const COMMENTATORS = [
+  { id: 1, name: "فارس عوض", lang: "عربي", icon: IconMicrophone },
+  { id: 2, name: "عبد الله الحربي", lang: "عربي", icon: IconMicrophone },
+  { id: 3, name: "John Francis", lang: "EN", icon: IconMicrophone },
 ]
+
+import { AudioBalanceSlider } from "./audio-balance-slider"
+import { IconChevronDown } from "@tabler/icons-react"
+import { Menu } from "bloom-menu"
 
 // --- Audio Control Dropdown ---
 export function AudioControl({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [volumes, setVolumes] = useState<Record<string, number>>({
-    main: 100,
-    crowd: 70,
-    field: 30,
-  })
+  const [activeCommentator, setActiveCommentator] = useState(1)
+  const [audioBalance, setAudioBalance] = useState(50) // 0 = Commentator, 100 = Stadium
+  const [isCommentatorOpen, setIsCommentatorOpen] = useState(false)
 
-  const handleVolumeChange = (id: string, value: number) => {
-    setVolumes((prev) => ({ ...prev, [id]: value }))
-  }
+  // When stadium volume is 100%, commentator is effectively disabled
+  const isCommentatorDisabled = audioBalance >= 100
 
   return (
     <AnimatePresence>
@@ -318,12 +312,12 @@ export function AudioControl({ isOpen, onClose }: { isOpen: boolean; onClose: ()
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
+            className="absolute bottom-32 right-6 z-50 w-[320px] overflow-visible" // Overflow visible for nested dropdown
             style={{
               background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
-              borderRadius: '20px',
+              borderRadius: '24px',
               boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
               border: '1px solid rgba(255, 255, 255, 0.08)',
               transformOrigin: 'bottom right'
@@ -332,76 +326,117 @@ export function AudioControl({ isOpen, onClose }: { isOpen: boolean; onClose: ()
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center">
-                  <IconVolume className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-white font-bold text-base">مزج الصوت</h3>
-                </div>
+            <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-bold text-lg">مزج الصوت</h3>
+                <p className="text-white/40 text-xs mt-1">تخصيص تجربة الصوت</p>
               </div>
-              <button
-                onClick={onClose}
-                className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center active:bg-white/20 transition-colors"
-              >
-                <IconX className="w-4 h-4 text-white" />
-              </button>
+              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+                <IconVolume className="text-white/80" />
+              </div>
             </div>
 
-            {/* Audio Tracks */}
-            <div className="p-3 space-y-3">
-              {AUDIO_TRACKS.map((track) => {
-                const Icon = track.icon
-                const volume = volumes[track.id]
-                const isActive = volume > 0
-
-                return (
-                  <div
-                    key={track.id}
-                    className={`p-3 rounded-xl transition-all ${isActive ? "bg-white/5" : "bg-white/[0.02]"}`}
+            <div className="p-5 space-y-6">
+              
+              {/* Commentator Selection using bloom-menu */}
+              <div className="space-y-3 relative z-20">
+                <label className="text-white/60 text-xs font-bold block px-1">المعلق الصوتي</label>
+                
+                <div className="relative">
+                  <Menu.Root 
+                    direction="bottom" 
+                    anchor="start"
+                    open={isCommentatorOpen}
+                    onOpenChange={setIsCommentatorOpen}
                   >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${track.color} flex items-center justify-center shadow-lg ${!isActive && "opacity-40"}`}>
-                        <Icon className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="flex-1">
-                        <p className={`text-sm font-bold ${isActive ? "text-white" : "text-white/40"}`}>
-                          {track.name}
-                        </p>
-                        <p className="text-white/40 text-[10px]">{track.subtitle}</p>
-                      </div>
-                      <span className={`text-sm font-bold tabular-nums min-w-[32px] text-left ${isActive ? "text-white" : "text-white/30"}`}>
-                        {volume}%
-                      </span>
-                    </div>
+                    <Menu.Trigger className="w-full">
+                       <button
+                        disabled={isCommentatorDisabled}
+                        className={`w-full flex items-center justify-between p-4 rounded-xl transition-all border ${
+                          isCommentatorOpen 
+                            ? 'bg-white/10 border-white/20' 
+                            : 'bg-white/5 border-white/5 hover:bg-white/10'
+                        } ${isCommentatorDisabled ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
+                      >
+                        <div className="flex items-center gap-3">
+                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] bg-white text-black border border-white`}>
+                               {COMMENTATORS.find(c => c.id === activeCommentator)?.lang}
+                           </span>
+                           <span className="text-white font-bold text-sm">
+                               {COMMENTATORS.find(c => c.id === activeCommentator)?.name}
+                           </span>
+                        </div>
+                        <IconChevronDown className={`w-5 h-5 text-white/40 transition-transform ${isCommentatorOpen ? 'rotate-180' : ''}`} />
+                      </button>
+                    </Menu.Trigger>
 
-                    {/* Volume Slider */}
-                    <div className="relative h-8 flex items-center">
-                      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-white/10 rounded-full" />
-                      <div
-                        className={`absolute top-1/2 -translate-y-1/2 h-2 rounded-full bg-gradient-to-r ${track.color} transition-all`}
-                        style={{ width: `${volume}%`, opacity: isActive ? 1 : 0.3 }}
-                      />
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={volume}
-                        onChange={(e) => handleVolumeChange(track.id, parseInt(e.target.value))}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
-                      {/* Thumb */}
-                      <div
-                        className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white shadow-lg transition-opacity pointer-events-none ${
-                          isActive ? "opacity-100" : "opacity-0"
-                        }`}
-                        style={{ left: `calc(${volume}% - 10px)` }}
-                      />
-                    </div>
-                  </div>
-                )
-              })}
+                    {/* Menu.Portal removed to fix positioning */}
+                      <Menu.Container 
+                        className="bg-[#1a1a1a] border border-white/10 shadow-2xl overflow-hidden z-[100]"
+                        menuRadius={20}
+                        buttonRadius={12} 
+                        style={{
+                           width: '320px' 
+                        }}
+                      >
+                        <Menu.Content className="p-1">
+                          {COMMENTATORS.map(commentator => {
+                             const isSelected = activeCommentator === commentator.id
+                             return (
+                              <Menu.Item 
+                                key={commentator.id}
+                                onSelect={() => {
+                                  setActiveCommentator(commentator.id)
+                                  setIsCommentatorOpen(false) 
+                                }}
+                                className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors group cursor-pointer outline-none ${
+                                  isSelected ? 'bg-transparent' : 'hover:bg-white/5 focus:bg-white/5'
+                                }`}
+                              >
+                                {/* Right: Badge + Name */}
+                                <div className="flex items-center gap-3">
+                                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
+                                    isSelected 
+                                      ? 'bg-white text-black border-white' 
+                                      : 'bg-transparent text-white/40 border-white/20 group-hover:border-white/40'
+                                  }`}>
+                                    {commentator.lang}
+                                  </span>
+                                  <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                                    {commentator.name}
+                                  </span>
+                                </div>
+
+                                {/* Left: Checkmark (only if selected) */}
+                                <div className="w-6 flex items-center justify-center">
+                                  {isSelected && (
+                                    <IconCheck className="w-5 h-5 text-white" />
+                                  )}
+                                </div>
+                              </Menu.Item>
+                            )
+                          })}
+                        </Menu.Content>
+                      </Menu.Container>
+                  </Menu.Root>
+                </div>
+              </div>
+
+              {/* Audio Balance Slider */}
+              <div className="space-y-4 pt-4">
+                <div className="flex items-center justify-between px-1">
+                   <label className="text-white/60 text-xs font-bold">توازن الصوت</label>
+                </div>
+                
+                <div className="pb-2">
+                  <AudioBalanceSlider 
+                    value={audioBalance} 
+                    onChange={setAudioBalance} 
+                    isRTL={true}
+                  />
+                </div>
+              </div>
+
             </div>
           </motion.div>
         </>
@@ -596,9 +631,7 @@ export function SharedViewing({ isOpen, onClose }: { isOpen: boolean; onClose: (
             <div className="px-5 py-4 border-b border-white/10">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-                    <IconUsers className="w-5 h-5 text-white" />
-                  </div>
+
                   <div>
                     <h3 className="text-white font-bold text-base">Watch Party</h3>
                     <p className="text-white/50 text-xs">{PARTICIPANTS.length} مشاهدين</p>
