@@ -1,6 +1,7 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
 import {
@@ -14,11 +15,15 @@ import {
   IconHeadphones,
   IconUserPlus,
   IconBrandWhatsapp,
+  IconBrandFacebook,
+  IconBrandX,
+  IconMail,
+  IconX,
   IconLink,
   IconRadar,
   IconBallFootball,
   IconChartBar,
-  IconShare, // Ensure these are imported
+  IconShare,
   IconChevronLeft,
   IconSettings
 } from "@tabler/icons-react"
@@ -28,18 +33,46 @@ import { AudioBalanceSlider } from "./audio-balance-slider"
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
 
-// Team colors
 const TEAM_COLORS = {
   home: { primary: "#059669", secondary: "#10b981", name: "الأهلي" },
   away: { primary: "#2563eb", secondary: "#3b82f6", name: "الهلال" }
 }
 
+const AVATAR_COLORS = [
+  { name: 'Green', text: 'text-[#00bc6d]', bg: 'bg-[#00bc6d]/25' },
+  { name: 'Fuchsia', text: 'text-[#ff00b5]', bg: 'bg-[#ff00b5]/25' },
+  { name: 'Yellow', text: 'text-[#ffba00]', bg: 'bg-[#ffba00]/25' },
+  { name: 'Maron', text: 'text-[#ffb79d]', bg: 'bg-[#ffb79d]/25' },
+  { name: 'Violet', text: 'text-[#a700ff]', bg: 'bg-[#a700ff]/25' },
+  { name: 'Sea', text: 'text-[#82dbe6]', bg: 'bg-[#82dbe6]/25' },
+  { name: 'Blue', text: 'text-[#0068ff]', bg: 'bg-[#0068ff]/25' },
+  { name: 'Taupe', text: 'text-[#e6d1ad]', bg: 'bg-[#e6d1ad]/25' },
+]
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/[\s_-]+/)
+  if (parts.length === 0) return ""
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase()
+  }
+  return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase()
+}
+
+function getAvatarColor(name: string) {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const index = Math.abs(hash) % AVATAR_COLORS.length
+  return AVATAR_COLORS[index]
+}
+
 // Camera angle data
 const CAMERA_ANGLES = [
-  { id: 1, name: "البث الرئيسي", subtitle: "Main Broadcast", active: true },
-  { id: 2, name: "خلف المرمى", subtitle: "Behind Goal" },
-  { id: 3, name: "الزاوية التكتيكية", subtitle: "Tactical View" },
-  { id: 4, name: "المدرجات", subtitle: "Fan Cam" },
+  { id: 1, name: "البث الرئيسي", subtitle: "Main Broadcast", active: true, image: "/camera-views/main.png" },
+  { id: 2, name: "خلف المرمى", subtitle: "Behind Goal", image: "/camera-views/behind-goal.png" },
+  { id: 3, name: "الزاوية التكتيكية", subtitle: "Tactical View", image: "/camera-views/tactical.png" },
+  { id: 4, name: "المدرجات", subtitle: "Fan Cam", image: "/camera-views/fans.png" },
 ]
 
 // --- Menu Heights Configuration ---
@@ -48,7 +81,7 @@ const MENU_HEIGHTS = {
   camera: 244,
   stats: 375,
   audio: 316,
-  shared: 350,
+  shared: 340,
   settings: 300,
 }
 
@@ -95,27 +128,32 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                       <Menu.Item
                         key={camera.id}
                         onSelect={() => setSelectedCamera(camera.id)}
-                        className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 cursor-pointer outline-none ${
+                        closeOnSelect={false}
+                        className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 cursor-pointer outline-none group ${
                           selectedCamera === camera.id
                             ? "ring-2 ring-white shadow-lg shadow-white/10"
                             : "ring-1 ring-white/10"
                         }`}
                       >
-                        {/* Background */}
+                        {/* Background Image */}
+                        <div className="absolute inset-0">
+                           <img 
+                             src={camera.image} 
+                             alt={camera.name}
+                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                           />
+                           <div className="absolute inset-0 bg-black/20" />
+                        </div>
+
+                        {/* Gradient Overlay */}
                         <div className={`absolute inset-0 bg-gradient-to-br ${
-                          camera.id === 1 ? "from-emerald-600/80 via-emerald-900/80 to-black" :
-                          camera.id === 2 ? "from-blue-600/80 via-blue-900/80 to-black" :
-                          camera.id === 3 ? "from-purple-600/80 via-purple-900/80 to-black" :
-                          "from-orange-600/80 via-orange-900/80 to-black"
+                          camera.id === 1 ? "from-emerald-600/30 via-transparent to-black/80" :
+                          camera.id === 2 ? "from-blue-600/30 via-transparent to-black/80" :
+                          camera.id === 3 ? "from-purple-600/30 via-transparent to-black/80" :
+                          "from-orange-600/30 via-transparent to-black/80"
                         }`} />
 
-                        {/* Live badge */}
-                        {camera.id === 1 && (
-                          <div className="absolute top-2 right-2 flex items-center gap-1 bg-red-600 px-1.5 py-0.5 rounded text-[10px]">
-                            <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-                            <span className="font-bold text-white">LIVE</span>
-                          </div>
-                        )}
+
 
                         {/* Selection indicator */}
                         {selectedCamera === camera.id && (
@@ -569,35 +607,155 @@ export function showFantasyToast(
 
 // Shared viewing participants
 const PARTICIPANTS = [
-  { id: 1, name: "أحمد", avatar: "🧔", speaking: true, team: "home" },
-  { id: 2, name: "محمد", avatar: "👨", speaking: false, team: "away" },
-  { id: 3, name: "خالد", avatar: "🧑", speaking: false, team: "home" },
-  { id: 4, name: "سعود", avatar: "👤", speaking: true, team: "away" },
+  { id: 1, name: "أحمد", speaking: true, team: "home" },
+  { id: 2, name: "محمد", speaking: false, team: "away" },
+  { id: 3, name: "خالد", avatar: "/placeholder-user.jpg", speaking: false, team: "home" },
+  { id: 4, name: "محمد صلاح", avatar: "https://i.pravatar.cc/150?u=ms", speaking: false, team: "away" },
 ]
 
-// --- Shared Menu ---
-export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [showInvite, setShowInvite] = useState(false)
-  const [copied, setCopied] = useState(false)
+// Share options for the modal
+const SHARE_OPTIONS = [
+  { id: 'whatsapp', label: 'واتساب', icon: IconBrandWhatsapp, color: 'bg-[#25D366]', iconColor: 'text-white' },
+  { id: 'facebook', label: 'فيسبوك', icon: IconBrandFacebook, color: 'bg-[#1877F2]', iconColor: 'text-white' },
+  { id: 'x', label: 'X', icon: IconBrandX, color: 'bg-white', iconColor: 'text-black' },
+  { id: 'email', label: 'بريد', icon: IconMail, color: 'bg-[#6b7280]', iconColor: 'text-white' },
+]
 
-  const handleCopyLink = () => {
+// --- Invite Modal ---
+function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const shareLink = "https://fomex.tv/party/abc123"
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(shareLink)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
+  if (!mounted) return null
+
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/70 backdrop-blur-md z-[200]"
+          />
+
+          {/* Modal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            onClick={(e) => e.stopPropagation()}
+            className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] w-[90%] max-w-[340px]"
+          >
+            <div className="bg-[#1a1a1a]/95 backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl border border-white/10" dir="rtl">
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                <h2 className="text-base font-bold text-white">مشاركة</h2>
+                <button
+                  onClick={onClose}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+                >
+                  <IconX className="w-5 h-5 text-white/60" />
+                </button>
+              </div>
+
+              {/* Share Options */}
+              <div className="px-5 py-5">
+                <div className="flex justify-center gap-5">
+                  {SHARE_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      className="flex flex-col items-center gap-2 group"
+                    >
+                      <div className={`w-12 h-12 rounded-full ${option.color} flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95 shadow-lg`}>
+                        <option.icon className={`w-5 h-5 ${option.iconColor}`} />
+                      </div>
+                      <span className="text-[11px] text-white/60 font-medium">{option.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Link Copy Section */}
+              <div className="px-4 pb-4">
+                <div className="flex items-center gap-2 p-1.5 bg-white/5 rounded-xl border border-white/10">
+                  <input
+                    type="text"
+                    value={shareLink}
+                    readOnly
+                    className="flex-1 bg-transparent text-xs text-white/50 px-2 outline-none text-left"
+                    dir="ltr"
+                  />
+                  <button
+                    onClick={handleCopy}
+                    className={`px-4 py-2 rounded-lg font-bold text-xs transition-all active:scale-95 ${
+                      copied
+                        ? "bg-emerald-500 text-white"
+                        : "bg-white text-black hover:bg-white/90"
+                    }`}
+                  >
+                    {copied ? "تم!" : "نسخ"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>,
+    document.body
+  )
+}
+
+// --- Shared Menu ---
+export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+  const [isMuted, setIsMuted] = useState(false)
+  const [showInviteModal, setShowInviteModal] = useState(false)
+
+  // Close modal when menu closes
+  useEffect(() => {
+    if (!isOpen) {
+      setShowInviteModal(false)
+    }
+  }, [isOpen])
+
+  // Sort participants: speaking first, then others
+  const sortedParticipants = [...PARTICIPANTS].sort((a, b) => {
+    if (a.speaking && !b.speaking) return -1
+    if (!a.speaking && b.speaking) return 1
+    return 0
+  })
+
+  const speakingCount = PARTICIPANTS.filter(p => p.speaking).length
+
   return (
     <div className="relative">
-      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
-        <Menu.Container 
+      <Menu.Root direction="top" anchor="end" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container
                className={`z-50 overflow-hidden transition-colors ${
-                isOpen 
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                isOpen
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl'
                   : 'bg-transparent hover:bg-white/10'
               }`}
                menuRadius={24}
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
-               menuWidth={300}
+               menuWidth={280}
+               style={{ maxWidth: 'calc(100vw - 32px)' }}
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 'auto' }}>
               <Menu.Trigger>
@@ -609,132 +767,113 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               {isOpen && (
               <Menu.Content className="p-0">
                 <div dir="rtl">
-                  {/* Header */}
-                  <div className="px-5 py-4 border-b border-white/10">
+                  {/* Header with invite button */}
+                  <div className="px-4 py-3 border-b border-white/10">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div>
-                          <h3 className="text-white font-bold text-base">Watch Party</h3>
-                          <p className="text-white/50 text-xs">{PARTICIPANTS.length} مشاهدين</p>
-                        </div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-white font-bold text-base">Watch Party</h3>
+                        <span className="text-white/40 text-xs">• {PARTICIPANTS.length}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 rounded-full border border-emerald-500/30">
-                        <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                        <span className="text-emerald-400 text-[10px] font-bold">LIVE</span>
-                      </div>
+                      <button
+                        onClick={() => setShowInviteModal(true)}
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95 bg-white/10 text-white/70 hover:bg-white/15 hover:text-white"
+                      >
+                        <IconUserPlus className="w-3.5 h-3.5" />
+                        <span className="text-xs font-bold">دعوة</span>
+                      </button>
                     </div>
                   </div>
 
-                  {/* Participants */}
-                  <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto hide-scrollbar">
-                    {PARTICIPANTS.map((p, index) => (
-                      <div
-                        key={p.id}
-                        className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
-                          p.speaking ? "bg-white/5" : ""
-                        }`}
-                      >
-                        {/* Avatar */}
-                        <div className="relative">
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
-                            p.team === "home"
-                              ? "bg-gradient-to-br from-emerald-500/30 to-emerald-600/30 border-2 border-emerald-500/30"
-                              : "bg-gradient-to-br from-blue-500/30 to-blue-600/30 border-2 border-blue-500/30"
-                          }`}>
-                            {p.avatar}
-                          </div>
-                          {p.speaking && (
-                            <motion.div
-                              animate={{ scale: [1, 1.2, 1] }}
-                              transition={{ repeat: Infinity, duration: 1 }}
-                              className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-black"
-                            >
-                              <IconMicrophone className="w-2 h-2 text-white" />
-                            </motion.div>
-                          )}
-                        </div>
+                  {/* Participants List */}
+                  <div className="p-2 space-y-0.5 max-h-[230px] overflow-y-auto hide-scrollbar">
+                    {sortedParticipants.map((p) => {
+                      const avatarColor = getAvatarColor(p.name)
+                      const initials = getInitials(p.name)
 
-                        {/* Info */}
-                        <div className="flex-1">
-                          <p className="text-white text-sm font-bold">{p.name}</p>
-                          {p.speaking && (
-                            <p className="text-emerald-400 text-xs font-medium">يتحدث الآن...</p>
-                          )}
-                        </div>
-
-                        {/* Audio visualizer */}
-                        {p.speaking && (
-                          <div className="flex items-end gap-0.5 h-4">
-                            {[1, 2, 3, 4].map((bar) => (
+                      return (
+                        <div
+                          key={p.id}
+                          className={`flex items-center gap-3 p-2 rounded-xl transition-all ${
+                            p.speaking
+                              ? "bg-emerald-500/10 ring-1 ring-emerald-500/30"
+                              : "hover:bg-white/5"
+                          }`}
+                        >
+                          {/* Avatar with speaking ring */}
+                          <div className="relative shrink-0">
+                            {p.speaking && (
                               <motion.div
-                                key={bar}
-                                animate={{ height: ["20%", "100%", "40%", "80%", "20%"] }}
-                                transition={{ repeat: Infinity, duration: 0.6, delay: bar * 0.1 }}
-                                className="w-1 bg-emerald-500 rounded-full"
+                                animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
+                                transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                                className="absolute -inset-1 rounded-full bg-emerald-500/30"
                               />
-                            ))}
+                            )}
+                            <div className={`relative w-9 h-9 rounded-full flex items-center justify-center overflow-hidden ${
+                              p.speaking ? 'ring-2 ring-emerald-500' : 'ring-1 ring-white/10'
+                            } ${!p.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
+                              {p.avatar ? (
+                                <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <span className={`text-[12px] font-bold select-none ${avatarColor.text}`}>
+                                  {initials}
+                                </span>
+                              )}
+                            </div>
+                            {p.speaking && (
+                              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center ring-2 ring-[#1a1a1a]">
+                                <IconMicrophone className="w-2 h-2 text-white" />
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    ))}
+
+                          {/* Name and status */}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-white text-sm font-bold truncate">{p.name}</p>
+                            {p.speaking && (
+                              <p className="text-emerald-400 text-[10px] font-medium">يتحدث الآن</p>
+                            )}
+                          </div>
+
+                          {/* Audio visualizer for speaking */}
+                          {p.speaking && (
+                            <div className="flex items-center gap-[2px] h-4 px-1.5 py-0.5 bg-emerald-500/20 rounded-full">
+                              {[1, 2, 3, 4].map((bar) => (
+                                <motion.div
+                                  key={bar}
+                                  animate={{ height: ["30%", "100%", "50%", "90%", "30%"] }}
+                                  transition={{ repeat: Infinity, duration: 0.7, delay: bar * 0.08, ease: "easeInOut" }}
+                                  className="w-[2px] bg-emerald-400 rounded-full"
+                                  style={{ minHeight: 2 }}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
                   </div>
 
-                  {/* Invite Section */}
-                  <AnimatePresence>
-                    {showInvite && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="border-t border-white/10 overflow-hidden"
-                      >
-                        <div className="p-3">
-                          <p className="text-white/50 text-xs text-center mb-3">شارك الرابط مع أصدقائك</p>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={handleCopyLink}
-                              className="flex-1 flex items-center justify-center gap-2 py-3 bg-white/10 active:bg-white/20 rounded-xl transition-colors"
-                            >
-                              {copied ? (
-                                <>
-                                  <IconCheck className="w-4 h-4 text-emerald-400" />
-                                  <span className="text-emerald-400 text-sm font-bold">تم النسخ!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <IconLink className="w-4 h-4 text-white" />
-                                  <span className="text-white text-sm font-bold">نسخ الرابط</span>
-                                </>
-                              )}
-                            </button>
-                            <button
-                              className="w-10 h-10 bg-[#25D366] active:bg-[#22c55e] rounded-xl flex items-center justify-center transition-colors"
-                            >
-                              <IconBrandWhatsapp className="w-5 h-5 text-white" />
-                            </button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Footer */}
-                  <div className="p-3 border-t border-white/10 flex gap-2">
+                  {/* Footer with mute control */}
+                  <div className="px-2 py-2 border-t border-white/10">
                     <button
-                      onClick={() => setShowInvite(!showInvite)}
-                      className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all active:scale-95 ${
-                        showInvite
-                          ? "bg-white text-black"
-                          : "bg-gradient-to-r from-violet-600 to-purple-600 text-white"
+                      onClick={() => setIsMuted(!isMuted)}
+                      className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-[0.98] ${
+                        isMuted
+                          ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/30"
+                          : "bg-white/5 text-white/80 ring-1 ring-white/10 hover:bg-white/10"
                       }`}
                     >
-                      <IconUserPlus className="w-4 h-4" />
-                      دعوة صديق
-                    </button>
-                    <button
-                      className="w-10 h-10 bg-red-500/20 active:bg-red-500/30 text-red-400 rounded-xl flex items-center justify-center transition-colors active:scale-95"
-                    >
-                      <IconMicrophoneOff className="w-5 h-5" />
+                      {isMuted ? (
+                        <>
+                          <IconMicrophoneOff className="w-4 h-4" />
+                          <span>الميكروفون مغلق</span>
+                        </>
+                      ) : (
+                        <>
+                          <IconMicrophone className="w-4 h-4" />
+                          <span>الميكروفون مفتوح</span>
+                        </>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -743,6 +882,9 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
             </div>
             </Menu.Container>
       </Menu.Root>
+
+      {/* Invite Modal */}
+      <InviteModal isOpen={showInviteModal} onClose={() => setShowInviteModal(false)} />
     </div>
   )
 }
@@ -804,7 +946,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                         <Menu.Item
                           key={option.id}
                           onSelect={() => setSelectedQuality(option.id)}
-                          closeOnSelect={true}
+                          closeOnSelect={false}
                           className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-colors group cursor-pointer outline-none ${
                             isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
                           }`}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence, PanInfo } from "framer-motion"
-import { IconSend, IconMoodPlus, IconChevronLeft, IconMessageCircle, IconX, IconDotsVertical, IconDiscountCheckFilled } from "@tabler/icons-react"
+import { IconSend, IconMoodPlus, IconMessageCircle, IconX, IconDotsVertical, IconDiscountCheckFilled, IconChevronDown } from "@tabler/icons-react"
 
 interface ChatMessage {
   id: string
@@ -40,12 +40,12 @@ interface LiveChatProps {
 const DEMO_MESSAGES: Omit<ChatMessage, 'id' | 'timestamp'>[] = [
   { username: "نواف_الجمهور", message: "الجماهير مجنونة اليوم! 🏟️", team: 'home', isVerified: true },
   { username: "راشد", message: "يا سلام على الإنقاذ!", team: 'away' },
-  { username: "عمر", message: "ميسي بيسوي سحر الحين ✨", team: 'home', avatar: "https://i.pravatar.cc/150?u=omar" },
+  { username: "عمر", message: "ميسي بيسوي سحر الحين ✨", team: 'home' },
   { username: "بندر", message: "الفار ياخذ وقت طويل...", team: 'away' },
   { username: "سلطان", message: "3-3 مباراة تاريخية! 🔥", team: 'home', isVerified: true },
   { username: "يوسف", message: "التمريرة كانت مثالية", team: 'away' },
   { username: "وليد", message: "بطاقة صفراء مستحقة", team: 'home' },
-  { username: "مشعل", message: "أفضل مباراة بالموسم!", team: 'away', avatar: "https://i.pravatar.cc/150?u=meshal" },
+  { username: "مشعل", message: "أفضل مباراة بالموسم!", team: 'away' },
   { username: "تركي", message: "أعصاب حديد من نقطة الجزاء 💪", team: 'home' },
   { username: "ناصر", message: "فينيسيوس يمزقهم!", team: 'away', isVerified: true },
 ]
@@ -213,7 +213,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
       username: "أنت",
       message: inputValue.trim(),
       timestamp: Date.now(),
-      team: 'home'
+      team: 'home',
     }
     setMessages(prev => [...prev.slice(-50), newMessage])
     setInputValue("")
@@ -296,15 +296,15 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                             className="bg-[#1E1E1E] rounded-xl p-3 flex items-center justify-between cursor-pointer border border-white/10 hover:bg-[#252525] transition-colors"
                         >
                             <div className="flex flex-col gap-1 items-start">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-4">
                                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">تصويت جديد</span>
-                                    <span className="text-[10px] font-mono bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center min-w-[40px]">
+                                    <span className="text-[10px] bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center min-w-[40px]">
                                         {Math.floor(currentPoll.timeLeft / 60)}:{String(currentPoll.timeLeft % 60).padStart(2, '0')}
                                     </span>
                                 </div>
                                 <p className="text-white text-sm font-bold line-clamp-1">{currentPoll.question}</p>
                             </div>
-                            <IconChevronLeft className="w-5 h-5 text-gray-400 rotate-180" /> 
+                            <IconChevronDown className="w-5 h-5 text-gray-400 transition-transform duration-300" /> 
                         </div>
                     ) : (
                         // Expanded Accordion Content
@@ -312,21 +312,21 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                             {/* Poll Header */}
                             <div className="flex items-start justify-between">
                                  <div>
-                                    <div className="flex items-center gap-2 mb-2">
+                                    <div className="flex items-center gap-4 mb-2">
                                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">تصويت مباشر</span>
-                                        <span className="text-[10px] font-mono bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center">
+                                        <span className="text-[10px] bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center">
                                             ينتهي {Math.floor(currentPoll.timeLeft / 60)}:{String(currentPoll.timeLeft % 60).padStart(2, '0')}
                                         </span>
                                     </div>
-                                    <h2 className="text-lg font-bold text-white leading-tight">
+                                    <h2 className="text-sm font-bold text-white leading-tight">
                                         {currentPoll.question}
                                     </h2>
                                  </div>
                                  <button 
                                     onClick={() => setIsPollExpanded(false)}
-                                    className="w-8 h-8 flex items-center justify-center bg-[#2A2A2A] rounded-full text-white/70 hover:text-white shrink-0"
+                                    className="w-8 h-8 flex items-center justify-center rounded-full text-white/50 hover:text-white shrink-0 transition-colors"
                                 >
-                                    <IconX className="w-5 h-5" />
+                                    <IconChevronDown className="w-5 h-5 rotate-180 transition-transform duration-300" />
                                 </button>
                             </div>
 
@@ -372,11 +372,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                                 })}
                             </div>
 
-                            <div className="text-center">
-                                <p className="text-white/30 text-[10px]">
-                                    {currentPoll.options.reduce((acc, curr) => acc + curr.votes, 0)} صوت
-                                </p>
-                            </div>
+
                         </div>
                     )}
                 </motion.div>
