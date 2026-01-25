@@ -79,7 +79,7 @@ const MATCH_EVENTS: MatchEvent[] = [
 function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }) {
   switch (type) {
     case 'goal':
-      return <IconBallFootball className={className} style={{ fill: filled ? 'currentColor' : 'none' }} />
+      return <IconBallFootball className={className} style={{ fill: filled ? 'white' : 'none', color: filled ? '#191E1C' : 'currentColor' }} />
     case 'yellow-card':
       return <IconRectangleVertical className={className} style={{ color: '#FACC15', fill: filled ? '#FACC15' : 'none' }} />
     case 'red-card':
