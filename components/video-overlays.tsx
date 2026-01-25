@@ -19,7 +19,8 @@ import {
   IconBallFootball,
   IconChartBar,
   IconShare, // Ensure these are imported
-  IconChevronLeft
+  IconChevronLeft,
+  IconSettings
 } from "@tabler/icons-react"
 import { Menu } from "bloom-menu" // Move import up
 import { AudioBalanceSlider } from "./audio-balance-slider"
@@ -41,6 +42,16 @@ const CAMERA_ANGLES = [
   { id: 4, name: "المدرجات", subtitle: "Fan Cam" },
 ]
 
+// --- Menu Heights Configuration ---
+// Edit these numbers to change the height of each menu
+const MENU_HEIGHTS = {
+  camera: 840,
+  stats: 400,
+  audio: 420,
+  shared: 350,
+  settings: 300,
+}
+
 // --- Camera Menu ---
 export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const [selectedCamera, setSelectedCamera] = useState(1)
@@ -57,7 +68,11 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               menuRadius={24}
               buttonRadius={24}
               buttonSize={{ width: 44, height: 44 }}
-              style={{ width: isOpen ? '360px' : '44px' }}
+              menuWidth={300}
+              style={{ 
+                height: MENU_HEIGHTS.camera,
+                transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+              }}
             >
             <div className="flex flex-col">
               <Menu.Trigger>
@@ -68,6 +83,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               
               {isOpen && (
               <Menu.Content className="p-0">
+                <div dir="rtl">
                   {/* Header */}
                   <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -119,6 +135,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                       </Menu.Item>
                     ))}
                   </div>
+                </div>
               </Menu.Content>
               )}
             </div>
@@ -153,7 +170,11 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                menuRadius={24}
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
-               style={{ width: isOpen ? '420px' : '44px' }}
+               menuWidth={300}
+               style={{ 
+                 height: MENU_HEIGHTS.stats,
+                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+               }}
             >
             <div className="flex flex-col">
               <Menu.Trigger>
@@ -164,6 +185,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
               
               {isOpen && (
               <Menu.Content className="p-0">
+                <div dir="rtl">
                   {/* Live Score Header */}
                   <div className="relative overflow-hidden">
                     <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/30 via-black/50 to-blue-900/30" />
@@ -267,6 +289,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                       </div>
                     )}
                   </div>
+                </div>
               </Menu.Content>
               )}
             </div>
@@ -306,7 +329,12 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                menuRadius={24}
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
-               style={{ width: isOpen ? '360px' : '44px' }}
+               menuWidth={300}
+               style={{ 
+                 marginBottom: isOpen ? '16px' : '0',
+                 height: MENU_HEIGHTS.audio,
+                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-bottom 0.3s ease"
+               }}
             >
             <div className="flex flex-col">
               <Menu.Trigger>
@@ -317,6 +345,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
 
               {isOpen && (
               <Menu.Content className="p-0">
+                <div dir="rtl">
                   {/* Header */}
                   <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between">
                     <div>
@@ -328,10 +357,10 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-6">
+                  <div className="px-5 pt-5 pb-0 space-y-4">
                     
                     {/* Commentator Selection using Menu.SubMenu */}
-                    <div className="space-y-3 relative z-20">
+                    <div>
                       <Menu.SubMenu id="commentators">
                           <Menu.SubMenuTrigger className="w-full">
                             {(isActive) => (
@@ -347,38 +376,29 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                                 </div>
                             )}
                           </Menu.SubMenuTrigger>
-                          <Menu.SubMenuContent className="absolute top-0 left-0 w-full h-full bg-[#1a1a1a] z-50 flex flex-col">
-                             {/* Submenu Header */}
-                             <div className="flex items-center gap-3 p-4 border-b border-white/10">
-                                   <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white pointer-events-none opacity-50">
-                                      {/* Back button logic is internal to bloom-menu typically, or we need to find how to trigger back. 
-                                          For now keeping visual but disabled as I can't confirm API. */}
-                                      <IconChevronLeft className="w-5 h-5 rotate-180" />
-                                   </button>
-                                <span className="text-white font-bold">اختيار المعلق</span>
-                             </div>
-                             
+                          <Menu.SubMenuContent className="absolute inset-0 bg-[#1a1a1a] z-[200] flex flex-col rounded-xl overflow-hidden justify-center" dir="rtl">
                              <div className="p-2 space-y-1">
                                 {COMMENTATORS.map(commentator => {
                                   const isSelected = activeCommentator === commentator.id
                                   return (
-                                    <Menu.Item 
+                                    <Menu.Item
                                       key={commentator.id}
                                       onSelect={() => setActiveCommentator(commentator.id)}
-                                      className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors group cursor-pointer outline-none ${
+                                      closeOnSelect={false}
+                                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-colors group cursor-pointer outline-none ${
                                         isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
                                       }`}
                                     >
                                       <div className="flex items-center gap-3">
+                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                                          {commentator.name}
+                                        </span>
                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
                                           isSelected 
                                             ? 'bg-white text-black border-white' 
                                             : 'bg-transparent text-white/40 border-white/20 group-hover:border-white/40'
                                         }`}>
                                           {commentator.lang}
-                                        </span>
-                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
-                                          {commentator.name}
                                         </span>
                                       </div>
                                       {isSelected && <IconCheck className="w-5 h-5 text-white" />}
@@ -391,12 +411,12 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     </div>
 
                     {/* Audio Balance Slider */}
-                    <div className="space-y-4 pt-4">
+                    <div className="space-y-3 pt-2 isolate">
                       <div className="flex items-center justify-between px-1">
                         <label className="text-white/60 text-xs font-bold">توازن الصوت</label>
                       </div>
                       
-                      <div className="pb-2">
+                      <div>
                         <AudioBalanceSlider 
                           value={audioBalance} 
                           onChange={setAudioBalance} 
@@ -406,6 +426,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     </div>
 
                   </div>
+                </div>
               </Menu.Content>
               )}
             </div>
@@ -585,7 +606,11 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                menuRadius={24}
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
-               style={{ width: isOpen ? '360px' : '44px' }}
+               menuWidth={300}
+               style={{ 
+                 height: MENU_HEIGHTS.shared,
+                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+               }}
             >
             <div className="flex flex-col">
               <Menu.Trigger>
@@ -596,6 +621,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
 
               {isOpen && (
               <Menu.Content className="p-0">
+                <div dir="rtl">
                   {/* Header */}
                   <div className="px-5 py-4 border-b border-white/10">
                     <div className="flex items-center justify-between">
@@ -724,6 +750,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                       <IconMicrophoneOff className="w-5 h-5" />
                     </button>
                   </div>
+                </div>
               </Menu.Content>
               )}
             </div>
@@ -732,3 +759,85 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
     </div>
   )
 }
+
+// --- Settings Menu ---
+const QUALITY_OPTIONS = [
+  { id: 'max', label: 'قصوى' },
+  { id: 'high', label: 'عالية' },
+  { id: 'medium', label: 'متوسطة' },
+  { id: 'low', label: 'منخفضة' },
+  { id: 'weak', label: 'ضعيفة' },
+  { id: 'auto', label: 'تلقائـي' },
+]
+
+export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+  const [selectedQuality, setSelectedQuality] = useState('weak')
+
+  return (
+    <div className="relative">
+      <Menu.Root direction="bottom" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container 
+              className={`z-50 overflow-hidden transition-colors ${
+                isOpen 
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  : 'bg-transparent hover:bg-white/10'
+              }`}
+              menuRadius={24}
+              buttonRadius={24}
+              buttonSize={{ width: 44, height: 44 }}
+              style={{ 
+                height: MENU_HEIGHTS.settings,
+                marginTop: isOpen ? '16px' : '0',
+                transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.3s ease"
+              }}
+            >
+            <div className="flex flex-col">
+              <Menu.Trigger>
+                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                    <IconSettings className="w-6 h-6" />
+                </div>
+              </Menu.Trigger>
+              
+              {isOpen && (
+              <Menu.Content className="p-0">
+                <div dir="rtl">
+                  {/* Header */}
+                  <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <h3 className="text-white font-bold text-base">الجودة</h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Options List */}
+                  <div className="p-2 space-y-1">
+                    {QUALITY_OPTIONS.map((option) => {
+                       const isSelected = selectedQuality === option.id
+                       return (
+                        <Menu.Item
+                          key={option.id}
+                          onSelect={() => setSelectedQuality(option.id)}
+                          closeOnSelect={true}
+                          className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-colors group cursor-pointer outline-none ${
+                            isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
+                          }`}
+                        >
+                          <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                            {option.label}
+                          </span>
+                          {isSelected && <IconCheck className="w-5 h-5 text-white" />}
+                        </Menu.Item>
+                       )
+                    })}
+                  </div>
+                </div>
+              </Menu.Content>
+              )}
+            </div>
+        </Menu.Container>
+      </Menu.Root>
+    </div>
+  )
+}
+

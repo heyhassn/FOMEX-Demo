@@ -25,8 +25,8 @@ import {
   IconSettings
 } from "@tabler/icons-react"
 import { LiveChat } from "./live-chat"
-import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
-import { SettingsDropdown } from "./settings-dropdown"
+import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, SettingsMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
+
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
 
@@ -627,13 +627,18 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             >
                                 <IconPictureInPicture className="w-6 h-6" />
                             </button>
-                            <button 
-                                onClick={() => setIsSettingsOpen(prev => !prev)}
-                                className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" 
-                                aria-label="Settings"
-                            >
-                                <IconSettings className="w-6 h-6" />
-                            </button>
+                            <SettingsMenu 
+                                isOpen={isSettingsOpen} 
+                                onOpenChange={(open) => {
+                                    setIsSettingsOpen(open)
+                                    // Close other menus if needed, or handle timeout
+                                    if (open) {
+                                      setActiveMenu('none') // Close bottom menus if opening top settings
+                                    } else {
+                                      resetHideTimeout()
+                                    }
+                                }} 
+                            />
                         </div>
 
                         {/* Right: Title Only */}
@@ -888,10 +893,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                 )}
             </AnimatePresence>
             
-            <SettingsDropdown 
-                isOpen={isSettingsOpen} 
-                onClose={() => setIsSettingsOpen(false)} 
-            />
+
         </div>
       </div>
 

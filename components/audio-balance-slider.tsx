@@ -113,12 +113,8 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
             onFocus={handleFocus}
             onBlur={handleBlur}
             className={`
-              w-full h-[60px] opacity-0 overflow-hidden
-              outline-2 outline-dashed outline-transparent outline-offset-1
-              transition-all duration-250 accent-green-500
-              ${isHovered || isFocused ? 'cursor-grab' : 'cursor-grab'}
-              focus-visible:outline-black/80 dark:focus-visible:outline-white/80
-              active:cursor-grabbing
+              w-full h-[60px] opacity-0 z-20 relative
+              outline-none cursor-grab active:cursor-grabbing
             `}
             style={{
               touchAction: 'none',
@@ -131,7 +127,7 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
           <div 
             ref={labelRef}
             aria-hidden="true" 
-            className="absolute top-0 left-0 right-0 h-1/2 pointer-events-none z-[60] text-sm"
+            className="absolute top-0 left-0 right-0 h-1/2 pointer-events-none text-sm"
             style={tooltipStyles}
           >
             {/* Left label (Stadium/Mal'ab) - Visible when slider goes Left (Value increases) */}
@@ -141,7 +137,7 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
                 fontVariant: 'tabular-nums',
               }}
             >
-              <span className="opacity-50 text-xs ml-1">الملعب</span> {value}
+               {value} <span className="opacity-50 text-xs mr-1">الملعب</span>
             </div>
             
             {/* Right label (Commentator/Mu'alliq) - Visible when slider goes Right (Value decreases) */}
@@ -151,7 +147,7 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
                 fontVariant: 'tabular-nums',
               }}
             >
-              {100 - value} <span className="opacity-50 text-xs mr-1">المعلق</span>
+              <span className="opacity-50 text-xs ml-1">المعلق</span> {100 - value}
             </div>
           </div>
           
@@ -162,7 +158,7 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
           {/* Track container */}
           <div 
             ref={trackRef}
-            className="absolute bottom-0 w-full pointer-events-none z-[50] rounded-md"
+            className="absolute bottom-0 w-full pointer-events-none z-0 rounded-md"
             style={{
               ...trackStyles,
               clipPath: 'inset(0 -0.25rem 0 -0.25rem round 6px)',
@@ -224,7 +220,12 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
           height: 60px;
           width: 40px;
           margin-top: 0;
-          opacity: 1;
+          cursor: grab;
+          background: transparent;
+        }
+
+        input[type="range"]:active::-webkit-slider-thumb {
+          cursor: grabbing;
         }
 
         input[type="range"]::-webkit-slider-runnable-track {
@@ -236,6 +237,19 @@ export const AudioBalanceSlider = ({ value, onChange, isRTL = false }: AudioBala
         input[type="range"]::-moz-range-track {
           height: 60px;
           margin-top: 0;
+          background: transparent;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+          height: 60px;
+          width: 40px;
+          border: none;
+          background: transparent;
+          cursor: grab;
+        }
+
+        input[type="range"]:active::-moz-range-thumb {
+          cursor: grabbing;
         }
 
         .sr-only {
