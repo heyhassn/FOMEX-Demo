@@ -45,9 +45,9 @@ const CAMERA_ANGLES = [
 // --- Menu Heights Configuration ---
 // Edit these numbers to change the height of each menu
 const MENU_HEIGHTS = {
-  camera: 840,
-  stats: 400,
-  audio: 420,
+  camera: 244,
+  stats: 375,
+  audio: 316,
   shared: 350,
   settings: 300,
 }
@@ -69,12 +69,8 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               buttonRadius={24}
               buttonSize={{ width: 44, height: 44 }}
               menuWidth={300}
-              style={{ 
-                height: MENU_HEIGHTS.camera,
-                transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-              }}
             >
-            <div className="flex flex-col">
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.camera : 'auto' }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconVideo className="w-5 h-5" />
@@ -171,12 +167,8 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
                menuWidth={300}
-               style={{ 
-                 height: MENU_HEIGHTS.stats,
-                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-               }}
             >
-            <div className="flex flex-col">
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.stats : 'auto' }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconChartBar className="w-5 h-5" />
@@ -332,11 +324,10 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                menuWidth={300}
                style={{ 
                  marginBottom: isOpen ? '16px' : '0',
-                 height: MENU_HEIGHTS.audio,
-                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-bottom 0.3s ease"
+                 transition: "margin-bottom 0.3s ease"
                }}
             >
-            <div className="flex flex-col">
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.audio : 'auto' }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconVolume className="w-5 h-5" />
@@ -607,12 +598,8 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
                menuWidth={300}
-               style={{ 
-                 height: MENU_HEIGHTS.shared,
-                 transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
-               }}
             >
-            <div className="flex flex-col">
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 'auto' }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconShare className="w-5 h-5" />
@@ -786,12 +773,11 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
               buttonRadius={24}
               buttonSize={{ width: 44, height: 44 }}
               style={{ 
-                height: MENU_HEIGHTS.settings,
                 marginTop: isOpen ? '16px' : '0',
-                transition: "height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.3s ease"
+                transition: "margin-top 0.3s ease"
               }}
             >
-            <div className="flex flex-col">
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 'auto' }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconSettings className="w-6 h-6" />

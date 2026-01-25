@@ -2,15 +2,33 @@
 
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence, PanInfo } from "framer-motion"
-import { IconX, IconSend, IconMoodPlus, IconMessage, IconChevronLeft } from "@tabler/icons-react"
+import { IconSend, IconMoodPlus, IconChevronLeft, IconMessageCircle, IconX, IconDotsVertical, IconDiscountCheckFilled } from "@tabler/icons-react"
 
 interface ChatMessage {
   id: string
   username: string
   message: string
   timestamp: number
-  badge?: 'vip' | 'mod' | 'sub'
+  badge?: 'mod'
   team?: 'home' | 'away'
+  avatar?: string
+  isVerified?: boolean
+}
+
+interface PollOption {
+  id: string
+  text: string
+  votes: number
+  percentage: number
+}
+
+interface Poll {
+  id: string
+  question: string
+  options: PollOption[]
+  timeLeft: number // seconds
+  isActive: boolean
+  userVotedOptionId?: string
 }
 
 interface LiveChatProps {
@@ -20,56 +38,137 @@ interface LiveChatProps {
 
 // Demo soccer-related chat messages
 const DEMO_MESSAGES: Omit<ChatMessage, 'id' | 'timestamp'>[] = [
-  { username: "محمد_الهلالي", message: "ياااااا هدف! الهلال نار 🔥🔥", badge: 'sub', team: 'away' },
-  { username: "عبدالله", message: "ضربة خيالية والله!", badge: 'vip', team: 'home' },
-  { username: "فهد_الاتحادي", message: "المباراة جنونية يا جماعة", team: 'home' },
-  { username: "سعود_الكرة", message: "كان لازم تكون ضربة جزاء!", badge: 'mod' },
-  { username: "خالد", message: "هالاند اليوم مختلف 💪", team: 'away' },
-  { username: "أحمد_الحكم", message: "التدخل ذا كان قاسي 😬", team: 'home' },
-  { username: "ماجد", message: "يلا يا الأهلي هجوووم!", badge: 'sub', team: 'home' },
-  { username: "طارق", message: "التشكيلة الدفاعية حلوة", team: 'away' },
-  { username: "نواف_الجمهور", message: "الجماهير مجنونة اليوم! 🏟️", team: 'home' },
-  { username: "راشد", message: "يا سلام على الإنقاذ!", badge: 'vip', team: 'away' },
-  { username: "عمر", message: "ميسي بيسوي سحر الحين ✨", team: 'home' },
+  { username: "نواف_الجمهور", message: "الجماهير مجنونة اليوم! 🏟️", team: 'home', isVerified: true },
+  { username: "راشد", message: "يا سلام على الإنقاذ!", team: 'away' },
+  { username: "عمر", message: "ميسي بيسوي سحر الحين ✨", team: 'home', avatar: "https://i.pravatar.cc/150?u=omar" },
   { username: "بندر", message: "الفار ياخذ وقت طويل...", team: 'away' },
-  { username: "سلطان", message: "3-3 مباراة تاريخية! 🔥", badge: 'sub', team: 'home' },
+  { username: "سلطان", message: "3-3 مباراة تاريخية! 🔥", team: 'home', isVerified: true },
   { username: "يوسف", message: "التمريرة كانت مثالية", team: 'away' },
   { username: "وليد", message: "بطاقة صفراء مستحقة", team: 'home' },
-  { username: "مشعل", message: "أفضل مباراة بالموسم!", badge: 'vip', team: 'away' },
+  { username: "مشعل", message: "أفضل مباراة بالموسم!", team: 'away', avatar: "https://i.pravatar.cc/150?u=meshal" },
   { username: "تركي", message: "أعصاب حديد من نقطة الجزاء 💪", team: 'home' },
-  { username: "ناصر", message: "فينيسيوس يمزقهم!", team: 'away' },
+  { username: "ناصر", message: "فينيسيوس يمزقهم!", team: 'away', isVerified: true },
 ]
 
 const REACTIONS = ["⚽", "🔥", "👏", "😱", "❤️", "🎉"]
 
+const AVATAR_COLORS = [
+  { name: 'Green', text: 'text-[#00bc6d]', bg: 'bg-[#00bc6d]/25' },
+  { name: 'Fuchsia', text: 'text-[#ff00b5]', bg: 'bg-[#ff00b5]/25' },
+  { name: 'Yellow', text: 'text-[#ffba00]', bg: 'bg-[#ffba00]/25' },
+  { name: 'Maron', text: 'text-[#ffb79d]', bg: 'bg-[#ffb79d]/25' },
+  { name: 'Violet', text: 'text-[#a700ff]', bg: 'bg-[#a700ff]/25' },
+  { name: 'Sea', text: 'text-[#82dbe6]', bg: 'bg-[#82dbe6]/25' },
+  { name: 'Blue', text: 'text-[#0068ff]', bg: 'bg-[#0068ff]/25' },
+  { name: 'Taupe', text: 'text-[#e6d1ad]', bg: 'bg-[#e6d1ad]/25' },
+]
+
+const DEMO_POLL: Poll = {
+  id: 'poll-1',
+  question: "من سيفوز في المباراة؟",
+  options: [
+    { id: '1', text: "الأهلي", votes: 450, percentage: 45 },
+    { id: '2', text: "الهلال", votes: 350, percentage: 35 },
+    { id: '3', text: "تعادل", votes: 200, percentage: 20 },
+  ],
+  timeLeft: 120,
+  isActive: true
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/[\s_-]+/) // Split by space, underscore, or hyphen
+  if (parts.length === 0) return ""
+  
+  // Check if Arabic (simple check for now, can be improved)
+  const isArabic = /[\u0600-\u06FF]/.test(name)
+  
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase()
+  }
+  
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
+function getAvatarColor(name: string) {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const index = Math.abs(hash) % AVATAR_COLORS.length
+  return AVATAR_COLORS[index]
+}
+
 function getBadgeStyle(badge?: string): { bg: string; text: string; label: string } {
   switch (badge) {
-    case 'vip':
-      return { bg: 'bg-gradient-to-r from-amber-500 to-yellow-500', text: 'text-black', label: 'VIP' }
     case 'mod':
-      return { bg: 'bg-gradient-to-r from-emerald-500 to-green-500', text: 'text-white', label: 'MOD' }
-    case 'sub':
-      return { bg: 'bg-gradient-to-r from-purple-500 to-violet-500', text: 'text-white', label: 'SUB' }
+      return { bg: 'bg-[#06FF76]', text: 'text-black', label: 'MOD' }
     default:
       return { bg: '', text: '', label: '' }
   }
 }
 
-function getTeamColor(team?: string): string {
-  switch (team) {
-    case 'home': return 'text-emerald-400'
-    case 'away': return 'text-blue-400'
-    default: return 'text-white/70'
-  }
-}
+
 
 export function LiveChat({ isOpen, onClose }: LiveChatProps) {
+
+
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [inputValue, setInputValue] = useState("")
   const [showReactions, setShowReactions] = useState(false)
   const [floatingEmojis, setFloatingEmojis] = useState<{ id: string; emoji: string; x: number }[]>([])
+  const [currentPoll, setCurrentPoll] = useState<Poll | null>(null)
+  const [isPollExpanded, setIsPollExpanded] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
   const messageIndexRef = useRef(0)
+
+  // Initialize demo poll
+  useEffect(() => {
+    // Show poll after 2 seconds
+    const timer = setTimeout(() => {
+        setCurrentPoll(DEMO_POLL)
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  // Poll Timer
+  useEffect(() => {
+    if (!currentPoll?.isActive || currentPoll.timeLeft <= 0) return
+    const interval = setInterval(() => {
+        setCurrentPoll(prev => {
+            if (!prev) return null
+            if (prev.timeLeft <= 1) return { ...prev, timeLeft: 0, isActive: false }
+            return { ...prev, timeLeft: prev.timeLeft - 1 }
+        })
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [currentPoll?.isActive])
+
+  const handleVote = (optionId: string) => {
+    if (!currentPoll || currentPoll.userVotedOptionId) return
+    
+    setCurrentPoll(prev => {
+        if (!prev) return null
+        const updatedOptions = prev.options.map(opt => {
+            if (opt.id === optionId) {
+                return { ...opt, votes: opt.votes + 1}
+            }
+            return opt
+        })
+        
+        // Recalculate percentages
+        const totalVotes = updatedOptions.reduce((acc, curr) => acc + curr.votes, 0)
+        const finalOptions = updatedOptions.map(opt => ({
+            ...opt,
+            percentage: Math.round((opt.votes / totalVotes) * 100)
+        }))
+
+        return {
+            ...prev,
+            options: finalOptions,
+            userVotedOptionId: optionId
+        }
+    })
+  }
 
   // Handle swipe to close
   const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -92,11 +191,12 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
       messageIndexRef.current++
     }
 
-    for (let i = 0; i < 8; i++) {
-      setTimeout(() => addMessage(), i * 100)
+    // Initial batch
+    for (let i = 0; i < 5; i++) {
+        addMessage() 
     }
 
-    const interval = setInterval(addMessage, 1200 + Math.random() * 1000)
+    const interval = setInterval(addMessage, 2500 + Math.random() * 1000)
     return () => clearInterval(interval)
   }, [isOpen])
 
@@ -106,25 +206,6 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
     }
   }, [messages])
 
-  // Random floating emojis
-  useEffect(() => {
-    if (!isOpen) return
-
-    const interval = setInterval(() => {
-      if (Math.random() > 0.6) {
-        const emoji = REACTIONS[Math.floor(Math.random() * REACTIONS.length)]
-        const id = `${Date.now()}-${Math.random()}`
-        const x = 10 + Math.random() * 80
-        setFloatingEmojis(prev => [...prev, { id, emoji, x }])
-        setTimeout(() => {
-          setFloatingEmojis(prev => prev.filter(e => e.id !== id))
-        }, 2500)
-      }
-    }, 600)
-
-    return () => clearInterval(interval)
-  }, [isOpen])
-
   const handleSendMessage = () => {
     if (!inputValue.trim()) return
     const newMessage: ChatMessage = {
@@ -132,7 +213,6 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
       username: "أنت",
       message: inputValue.trim(),
       timestamp: Date.now(),
-      badge: 'sub',
       team: 'home'
     }
     setMessages(prev => [...prev.slice(-50), newMessage])
@@ -140,14 +220,13 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
   }
 
   const handleReaction = (emoji: string) => {
-    // Add floating emoji
     const id = `${Date.now()}-${Math.random()}`
     const x = 20 + Math.random() * 60
     setFloatingEmojis(prev => [...prev, { id, emoji, x }])
     setTimeout(() => {
       setFloatingEmojis(prev => prev.filter(e => e.id !== id))
     }, 2500)
-    setShowReactions(false)
+    // setShowReactions(false) // Keep open for spamming
   }
 
   return (
@@ -163,7 +242,8 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
           dragElastic={{ left: 0, right: 0.3 }}
           onDragEnd={handleDragEnd}
           onClick={(e) => e.stopPropagation()}
-          className="h-full w-full max-w-[400px] bg-black/95 backdrop-blur-xl border-l border-white/10 flex flex-col overflow-hidden relative touch-none"
+          className="bg-black/80 backdrop-blur-md border-l border-white/5 flex flex-col overflow-hidden relative touch-none h-full w-full sm:max-w-[360px]"
+          dir="rtl"
         >
           {/* Floating Emojis */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
@@ -171,7 +251,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
               {floatingEmojis.map(({ id, emoji, x }) => (
                 <motion.div
                   key={id}
-                  initial={{ bottom: 100, opacity: 1, scale: 1 }}
+                  initial={{ bottom: 0, opacity: 1, scale: 1 }}
                   animate={{ bottom: "100%", opacity: 0, scale: 2 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 2.5, ease: "easeOut" }}
@@ -184,158 +264,242 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
             </AnimatePresence>
           </div>
 
-          {/* Header - Touch optimized */}
-          <div className="relative px-4 py-4 border-b border-white/10">
-            {/* Background glow */}
-            <div className="absolute inset-0 bg-gradient-to-r from-red-600/20 via-transparent to-red-600/20" />
+          {/* Header */}
+          <div className="relative pt-4 pb-4 px-4 bg-black flex items-center justify-between shrink-0 border-b border-white/10">
+             {/* Match Title */}
+             <div className="flex items-center gap-2">
+                <h2 className="text-white font-bold text-[16px] leading-[20px] tracking-wide">الأهلي ضد الهلال</h2>
+             </div>
 
-            <div className="relative flex items-center justify-between">
-              {/* Close button - Large touch target */}
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onClose()
-                }}
-                className="w-12 h-12 flex items-center justify-center text-white/60 active:text-white active:bg-white/10 rounded-xl transition-all"
-              >
-                <IconChevronLeft className="w-7 h-7" />
-              </motion.button>
-
-              <div className="flex items-center gap-3" dir="rtl">
-                <div className="flex items-center gap-2">
-                  <IconMessage className="w-6 h-6 text-white" />
-                  <h2 className="text-white font-bold text-base">دردشة مباشرة</h2>
-                </div>
-                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600/30 rounded-full border border-red-500/30">
-                  <motion.span
-                    animate={{ scale: [1, 1.3, 1] }}
-                    transition={{ repeat: Infinity, duration: 1 }}
-                    className="w-2.5 h-2.5 bg-red-500 rounded-full"
-                  />
-                  <span className="text-red-400 text-sm font-bold">{messages.length}+</span>
-                </div>
-              </div>
-            </div>
+             {/* Close Button */}
+             <button 
+               onClick={onClose}
+               className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+             >
+                <IconX className="w-5 h-5" />
+             </button>
           </div>
 
-          {/* Messages - Scroll optimized for touch */}
-          <div
-            ref={chatRef}
-            className="flex-1 overflow-y-auto px-3 py-3 space-y-1 hide-scrollbar overscroll-contain"
-            style={{ WebkitOverflowScrolling: 'touch' }}
-          >
-            <AnimatePresence initial={false}>
-              {messages.map((msg) => {
-                const badge = getBadgeStyle(msg.badge)
-                return (
-                  <motion.div
-                    key={msg.id}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.15 }}
-                    className="group py-3 px-4 rounded-xl active:bg-white/5 transition-colors"
-                    dir="rtl"
-                  >
-                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                      {/* Badge */}
-                      {msg.badge && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${badge.bg} ${badge.text}`}>
-                          {badge.label}
-                        </span>
-                      )}
-                      {/* Username with team color */}
-                      <span className={`text-base font-bold ${
-                        msg.username === "أنت" ? "text-amber-400" : getTeamColor(msg.team)
-                      }`}>
-                        {msg.username}
-                      </span>
-                    </div>
-                    <p className="text-white/80 text-base leading-relaxed">{msg.message}</p>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
+          {/* Poll Container (Accordion) */}
+          <AnimatePresence mode="wait">
+            {currentPoll && currentPoll.isActive && (
+                <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="px-4 pb-2 bg-black shrink-0 relative z-10 border-b border-white/5"
+                >
+                    {!isPollExpanded ? (
+                        // Collapsed Banner
+                        <div 
+                            onClick={() => setIsPollExpanded(true)}
+                            className="bg-[#1E1E1E] rounded-xl p-3 flex items-center justify-between cursor-pointer border border-white/10 hover:bg-[#252525] transition-colors"
+                        >
+                            <div className="flex flex-col gap-1 items-start">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">تصويت جديد</span>
+                                    <span className="text-[10px] font-mono bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center min-w-[40px]">
+                                        {Math.floor(currentPoll.timeLeft / 60)}:{String(currentPoll.timeLeft % 60).padStart(2, '0')}
+                                    </span>
+                                </div>
+                                <p className="text-white text-sm font-bold line-clamp-1">{currentPoll.question}</p>
+                            </div>
+                            <IconChevronLeft className="w-5 h-5 text-gray-400 rotate-180" /> 
+                        </div>
+                    ) : (
+                        // Expanded Accordion Content
+                        <div className="bg-[#1E1E1E] rounded-xl p-4 border border-white/10 flex flex-col gap-4">
+                            {/* Poll Header */}
+                            <div className="flex items-start justify-between">
+                                 <div>
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">تصويت مباشر</span>
+                                        <span className="text-[10px] font-mono bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded text-center">
+                                            ينتهي {Math.floor(currentPoll.timeLeft / 60)}:{String(currentPoll.timeLeft % 60).padStart(2, '0')}
+                                        </span>
+                                    </div>
+                                    <h2 className="text-lg font-bold text-white leading-tight">
+                                        {currentPoll.question}
+                                    </h2>
+                                 </div>
+                                 <button 
+                                    onClick={() => setIsPollExpanded(false)}
+                                    className="w-8 h-8 flex items-center justify-center bg-[#2A2A2A] rounded-full text-white/70 hover:text-white shrink-0"
+                                >
+                                    <IconX className="w-5 h-5" />
+                                </button>
+                            </div>
 
-          {/* Reactions Bar - Touch optimized */}
-          <AnimatePresence>
-            {showReactions && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="border-t border-white/10 bg-white/5 overflow-hidden"
-              >
-                <div className="flex items-center justify-around px-4 py-4">
-                  {REACTIONS.map((emoji, index) => (
-                    <motion.button
-                      key={emoji}
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: index * 0.03 }}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleReaction(emoji)
-                      }}
-                      className="text-3xl w-14 h-14 flex items-center justify-center rounded-xl active:bg-white/10 active:scale-110 transition-all"
-                    >
-                      {emoji}
-                    </motion.button>
-                  ))}
-                </div>
-              </motion.div>
+                             {/* Options */}
+                            <div className="flex flex-col gap-2">
+                                {currentPoll.options.map((option) => {
+                                    const isSelected = currentPoll.userVotedOptionId === option.id
+                                    const showResults = !!currentPoll.userVotedOptionId
+
+                                    return (
+                                        <button
+                                            key={option.id}
+                                            onClick={() => handleVote(option.id)}
+                                            disabled={showResults}
+                                            className={`relative h-12 w-full rounded-lg overflow-hidden transition-all ${
+                                                showResults ? 'bg-[#2A2A2A]' : 'bg-[#252525] hover:bg-[#303030] border border-white/5'
+                                            }`}
+                                        >
+                                            {/* Progress Bar Background */}
+                                            {showResults && (
+                                                <motion.div
+                                                    initial={{ width: 0 }}
+                                                    animate={{ width: `${option.percentage}%` }}
+                                                    transition={{ duration: 0.5, ease: "easeOut" }}
+                                                    className={`absolute inset-y-0 right-0 h-full opacity-20 ${
+                                                        isSelected ? 'bg-white' : 'bg-gray-500'
+                                                    }`}
+                                                />
+                                            )}
+
+                                            <div className="absolute inset-0 flex items-center justify-between px-3">
+                                                <span className={`font-semibold text-sm ${isSelected ? 'text-[#06FF76]' : 'text-white'}`}>
+                                                    {option.text}
+                                                </span>
+                                                {showResults && (
+                                                    <span className="font-bold text-sm text-white/90">
+                                                        {option.percentage}%
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </button>
+                                    )
+                                })}
+                            </div>
+
+                            <div className="text-center">
+                                <p className="text-white/30 text-[10px]">
+                                    {currentPoll.options.reduce((acc, curr) => acc + curr.votes, 0)} صوت
+                                </p>
+                            </div>
+                        </div>
+                    )}
+                </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Input - Touch optimized with larger targets */}
-          <div className="px-4 py-4 border-t border-white/10 bg-black/50 pb-safe">
-            <div className="flex items-center gap-3">
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setShowReactions(!showReactions)
-                }}
-                className={`w-14 h-14 rounded-xl flex items-center justify-center transition-all ${
-                  showReactions
-                    ? 'bg-gradient-to-br from-amber-500 to-orange-500 text-white'
-                    : 'bg-white/10 text-white/60 active:text-white active:bg-white/15'
-                }`}
-              >
-                <IconMoodPlus className="w-7 h-7" />
-              </motion.button>
 
-              <div className="flex-1 relative">
+
+          {/* Messages Area */}
+          <div
+            ref={chatRef}
+            className="flex-1 overflow-y-auto px-4 py-4 space-y-2 hide-scrollbar overscroll-contain bg-black"
+          >
+            {messages.map((msg) => {
+              const badge = getBadgeStyle(msg.badge)
+              const avatarColor = getAvatarColor(msg.username)
+              const initials = getInitials(msg.username)
+
+              return (
+                <div key={msg.id} className="flex gap-2 items-start group hover:bg-white/5 p-2 rounded-lg transition-colors">
+                     {/* Avatar */}
+                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden border border-white/5 mt-0.5 ${!msg.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
+                        {msg.avatar ? (
+                            <img src={msg.avatar} alt={msg.username} className="w-full h-full object-cover" />
+                        ) : (
+                             <span className={`text-[13px] font-bold select-none ${avatarColor.text}`}>
+                                {initials}
+                             </span>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                         {/* Header */}
+                        <div className="flex items-center gap-2">
+                             <span className={`text-[13px] font-bold truncate ${
+                               msg.username === "أنت" ? "text-amber-400" : "text-white"
+                             }`}>
+                               {msg.username}
+                             </span>
+                             
+                             {msg.isVerified && (
+                                  <IconDiscountCheckFilled className="w-3.5 h-3.5 text-[#3b82f6] shrink-0" />
+                             )}
+
+                             {msg.badge && (
+                               <span className={`px-1.5 py-[1px] rounded-[3px] text-[9px] font-black tracking-wide ${badge.bg} ${badge.text}`}>
+                                 {badge.label}
+                               </span>
+                             )}
+
+
+                        </div>
+                        
+                        {/* Message */}
+                        <p className="text-[#E0E0E0] text-[14px] leading-snug font-medium text-right w-full break-words">
+                            {msg.message}
+                        </p>
+                    </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Input Area */}
+          <div className="p-4 bg-black shrink-0 relative">
+             {/* Reactions Drawer */}
+            <AnimatePresence>
+                {showReactions && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        className="absolute bottom-full left-0 right-0 px-4 pb-2 z-10"
+                    >
+                        <div className="flex items-center justify-between bg-[#1E1E1E] border border-white/10 rounded-2xl p-2 shadow-xl backdrop-blur-md">
+                            {REACTIONS.map((emoji) => (
+                                <button
+                                    key={emoji}
+                                    onClick={() => handleReaction(emoji)}
+                                    className="p-2 text-2xl hover:scale-125 transition-transform active:scale-95"
+                                >
+                                    {emoji}
+                                </button>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+             <div className="flex items-center gap-2 bg-[#ffffff1f] rounded-[16px] pr-2 pl-2 h-[48px] border border-white/5">
+                
+                {/* Input Field */}
                 <input
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                  onClick={(e) => e.stopPropagation()}
-                  placeholder="أرسل رسالة..."
-                  className="w-full bg-white/10 text-white text-base rounded-xl px-5 py-4 placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-white/20 focus:bg-white/15 transition-all"
-                  dir="rtl"
-                  style={{ fontSize: '16px' }} // Prevent iOS zoom
+                  placeholder="أكتب تعليق..."
+                  className="flex-1 bg-transparent text-white text-[14px] placeholder:text-white/30 focus:outline-none h-full px-2 text-right"
                 />
-              </div>
 
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleSendMessage()
-                }}
-                disabled={!inputValue.trim()}
-                className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 active:from-emerald-400 active:to-green-500 disabled:from-white/10 disabled:to-white/10 disabled:text-white/30 text-white rounded-xl flex items-center justify-center transition-all shadow-lg shadow-emerald-500/20 disabled:shadow-none"
-              >
-                <IconSend className="w-7 h-7" />
-              </motion.button>
-            </div>
+                <div className="flex items-center gap-1 shrink-0">
+                     {/* Smiley Button */}
+                    <button 
+                      onClick={() => setShowReactions(!showReactions)}
+                      className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+                    >
+                        <IconMoodPlus className="w-5 h-5" />
+                    </button>
+
+                    {/* Send Button */}
+                    <button
+                       onClick={handleSendMessage}
+                       disabled={!inputValue.trim()}
+                       className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white disabled:opacity-30 transition-colors"
+                    >
+                        <IconSend className="w-5 h-5 -rotate-90" /> 
+                    </button>
+                </div>
+
+             </div>
+
+
           </div>
         </motion.div>
       )}
