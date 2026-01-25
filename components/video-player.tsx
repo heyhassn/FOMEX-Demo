@@ -16,18 +16,16 @@ import {
   IconDeviceTv,
   IconMessageCircle,
   IconChartBar,
+  IconX,
+  IconCast,
+  IconPictureInPicture,
   IconVideo,
   IconVolume,
-  IconMoodSmile,
-  IconSettings,
-  IconCast,
   IconShare,
-  IconTrophy,
-  IconPictureInPicture,
-  IconX
+  IconSettings
 } from "@tabler/icons-react"
 import { LiveChat } from "./live-chat"
-import { CameraOverlays, StatsOverlay, AudioControl, SharedViewing, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
+import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
 import { SettingsDropdown } from "./settings-dropdown"
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
@@ -149,7 +147,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
   
   // Feature Toggles - Chat is independent, overlays share a single active state
   const [isChatOpen, setIsChatOpen] = useState(false)
-  const [activeOverlay, setActiveOverlay] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared'>('none')
+  const [activeMenu, setActiveMenu] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared'>('none')
   const [showReactions, setShowReactions] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
@@ -173,6 +171,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
   
   // Ref to track liveEdge without triggering re-renders in useEffect
   const liveEdgeRef = useRef(liveEdge)
+  const lastMenuInteractRef = useRef(0)
   useEffect(() => { liveEdgeRef.current = liveEdge }, [liveEdge])
 
   const resetHideTimeout = useCallback(() => {
@@ -181,8 +180,8 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     }
     setShowControls(true)
     
-    // Don't auto-hide if a feature overlay is open or chat is open or settings is open
-    if (activeOverlay !== 'none' || isChatOpen || isSettingsOpen) return
+    // Don't auto-hide if chat, settings, or overlay menus are open
+    if (isChatOpen || isSettingsOpen || activeMenu !== 'none') return
 
     const video = videoRef.current
     
@@ -194,7 +193,17 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
         }
       }, 3000) // Increased slightly for better UX
     }
-  }, [isSeeking, selectedEvent, activeOverlay, isChatOpen, isSettingsOpen])
+  }, [isSeeking, selectedEvent, isChatOpen, isSettingsOpen, activeMenu])
+
+  // Explicitly clear/reset timeout when menu state changes
+  useEffect(() => {
+      if (activeMenu !== 'none' || isChatOpen || isSettingsOpen) {
+          if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
+          setShowControls(true)
+      } else {
+          resetHideTimeout()
+      }
+  }, [activeMenu, isChatOpen, isSettingsOpen, resetHideTimeout])
 
 
   // Track initialization state: 'idle' -> 'seeking' -> 'ready'
@@ -490,10 +499,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
   const toggleChat = () => {
     setIsChatOpen(current => !current)
   }
-
-  const toggleOverlay = (overlay: 'stats' | 'cameras' | 'audio' | 'shared') => {
-    setActiveOverlay(current => current === overlay ? 'none' : overlay)
-  }
+  // toggleOverlay function removed
 
   return (
     <motion.div
@@ -509,14 +515,29 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
             className="absolute inset-0 w-full h-full" 
             onClick={() => {
             setSelectedEvent(null)
+            
+            // Prevent ghost clicks if a menu just closed
+            if (Date.now() - lastMenuInteractRef.current < 200) return
+
+            // Priority 1: Close active menus if open
+            if (activeMenu !== 'none') {
+                setActiveMenu('none')
+                resetHideTimeout() // Keep controls visible
+                return
+            }
+
+            // Priority 2: Close settings if open
+            if (isSettingsOpen) {
+                setIsSettingsOpen(false)
+                resetHideTimeout()
+                return
+            }
+
+            // Priority 3: Toggle Controls (Default)
             // Tap video to toggle controls visibility
             if (showControls) {
-                if (activeOverlay === 'none') {
-                if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
-                setShowControls(false)
-                } else {
-                setActiveOverlay('none')
-                }
+                 if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
+                 setShowControls(false)
             } else {
                 resetHideTimeout()
             }
@@ -530,13 +551,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
             className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
             />
 
-            {/* Feature Overlays */}
-            <AnimatePresence>
-                <CameraOverlays key="cameras" isOpen={activeOverlay === 'cameras'} onClose={() => setActiveOverlay('none')} />
-                <StatsOverlay key="stats" isOpen={activeOverlay === 'stats'} onClose={() => setActiveOverlay('none')} />
-                <AudioControl key="audio" isOpen={activeOverlay === 'audio'} onClose={() => setActiveOverlay('none')} />
-                <SharedViewing key="shared" isOpen={activeOverlay === 'shared'} onClose={() => setActiveOverlay('none')} />
-            </AnimatePresence>
+            {/* Feature Overlays NO LONGER NEEDED HERE - they are part of the buttons now */}
 
 
 
@@ -796,42 +811,56 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
 
 
                             {/* Feature Icons */}
-                            <div className="flex items-center gap-[2px] bg-white/10 backdrop-blur-md rounded-full px-1 py-1 border border-white/5">
-                                <button 
-                                    onClick={toggleChat}
-                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${isChatOpen ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                                    aria-label="Chat"
-                                >
-                                    <IconMessageCircle className="w-5 h-5" />
-                                </button>
-                                <button 
-                                    onClick={() => toggleOverlay('stats')}
-                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'stats' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                                    aria-label="Stats"
-                                >
-                                    <IconChartBar className="w-5 h-5" />
-                                </button>
-                                 <button 
-                                    onClick={() => toggleOverlay('cameras')}
-                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'cameras' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                                    aria-label="Cameras"
-                                >
-                                    <IconVideo className="w-5 h-5" />
-                                </button>
-                                <button 
-                                    onClick={() => toggleOverlay('audio')}
-                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'audio' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                                    aria-label="Audio"
-                                >
-                                    <IconVolume className="w-5 h-5" />
-                                </button>
-                                <button 
-                                    onClick={() => toggleOverlay('shared')}
-                                    className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all ${activeOverlay === 'shared' ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                                    aria-label="Shared Viewing"
-                                >
-                                    <IconShare className="w-5 h-5" />
-                                </button>
+                            <button 
+                                onClick={toggleChat}
+                                className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all border border-white/5 ${isChatOpen ? 'bg-white text-black' : 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'}`}
+                                aria-label="Chat"
+                            >
+                                <IconMessageCircle className="w-5 h-5" />
+                            </button>
+
+                            <div className={`flex items-center gap-[2px] rounded-full px-1 py-1 transition-all duration-300 ${activeMenu === 'none' ? 'bg-white/10 backdrop-blur-md border border-white/5' : 'bg-transparent border-transparent'}`}>
+                                
+                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'stats' ? 'opacity-0 pointer-events-none' : ''}`}>
+                                   <StatsMenu isOpen={activeMenu === 'stats'} onOpenChange={(open) => {
+                                      if (open) setActiveMenu('stats')
+                                      else {
+                                          setActiveMenu('none')
+                                          lastMenuInteractRef.current = Date.now()
+                                      }
+                                   }} />
+                                </div>
+
+                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'cameras' ? 'opacity-0 pointer-events-none' : ''}`}>
+                                    <CameraMenu isOpen={activeMenu === 'cameras'} onOpenChange={(open) => {
+                                        if (open) setActiveMenu('cameras')
+                                        else {
+                                            setActiveMenu('none')
+                                            lastMenuInteractRef.current = Date.now()
+                                        }
+                                    }} />
+                                </div>
+
+                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'audio' ? 'opacity-0 pointer-events-none' : ''}`}>
+                                    <AudioMenu isOpen={activeMenu === 'audio'} onOpenChange={(open) => {
+                                        if (open) setActiveMenu('audio')
+                                        else {
+                                            setActiveMenu('none')
+                                            lastMenuInteractRef.current = Date.now()
+                                        }
+                                    }} /> 
+                                </div>
+                                
+                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'shared' ? 'opacity-0 pointer-events-none' : ''}`}>
+                                    <SharedMenu isOpen={activeMenu === 'shared'} onOpenChange={(open) => {
+                                        if (open) setActiveMenu('shared')
+                                        else {
+                                            setActiveMenu('none')
+                                            lastMenuInteractRef.current = Date.now()
+                                        }
+                                    }} /> 
+                                </div>
+
                             </div>
 
                             <button onClick={toggleFullscreen} className="p-3 min-w-11 min-h-11 flex items-center justify-center text-white hover:scale-110 transition-transform">

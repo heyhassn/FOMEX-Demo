@@ -17,8 +17,12 @@ import {
   IconLink,
   IconRadar,
   IconBallFootball,
-  IconX
+  IconChartBar,
+  IconShare, // Ensure these are imported
+  IconChevronLeft
 } from "@tabler/icons-react"
+import { Menu } from "bloom-menu" // Move import up
+import { AudioBalanceSlider } from "./audio-balance-slider"
 
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
@@ -37,97 +41,90 @@ const CAMERA_ANGLES = [
   { id: 4, name: "المدرجات", subtitle: "Fan Cam" },
 ]
 
-// --- Camera Angles Dropdown ---
-export function CameraOverlays({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+// --- Camera Menu ---
+export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const [selectedCamera, setSelectedCamera] = useState(1)
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <div className="fixed inset-0 z-40" onClick={onClose} />
-          
-          {/* Dropdown Panel */}
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
-            style={{
-              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              borderRadius: '20px',
-              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              transformOrigin: 'bottom right'
-            }}
-            dir="rtl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-
-                <div>
-                  <h3 className="text-white font-bold text-base">زوايا الكاميرا</h3>
+    <div className="relative">
+      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container 
+              className={`z-50 overflow-hidden transition-colors ${
+                isOpen 
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  : 'bg-transparent hover:bg-white/10'
+              }`}
+              menuRadius={24}
+              buttonRadius={24}
+              buttonSize={{ width: 44, height: 44 }}
+              style={{ width: isOpen ? '360px' : '44px' }}
+            >
+            <div className="flex flex-col">
+              <Menu.Trigger>
+                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                    <IconVideo className="w-5 h-5" />
                 </div>
-              </div>
-
-            </div>
-
-            {/* Camera Grid */}
-            <div className="p-3 grid grid-cols-2 gap-2.5">
-              {CAMERA_ANGLES.map((camera) => (
-                <button
-                  key={camera.id}
-                  onClick={() => setSelectedCamera(camera.id)}
-                  className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 ${
-                    selectedCamera === camera.id
-                      ? "ring-2 ring-white shadow-lg shadow-white/10"
-                      : "ring-1 ring-white/10"
-                  }`}
-                >
-                  {/* Background */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${
-                    camera.id === 1 ? "from-emerald-600/80 via-emerald-900/80 to-black" :
-                    camera.id === 2 ? "from-blue-600/80 via-blue-900/80 to-black" :
-                    camera.id === 3 ? "from-purple-600/80 via-purple-900/80 to-black" :
-                    "from-orange-600/80 via-orange-900/80 to-black"
-                  }`} />
-
-                  {/* Live badge */}
-                  {camera.id === 1 && (
-                    <div className="absolute top-2 right-2 flex items-center gap-1 bg-red-600 px-1.5 py-0.5 rounded text-[10px]">
-                      <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-                      <span className="font-bold text-white">LIVE</span>
+              </Menu.Trigger>
+              
+              {isOpen && (
+              <Menu.Content className="p-0">
+                  {/* Header */}
+                  <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <h3 className="text-white font-bold text-base">زوايا الكاميرا</h3>
+                      </div>
                     </div>
-                  )}
-
-                  {/* Selection indicator */}
-                  {selectedCamera === camera.id && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="absolute top-2 left-2 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md"
-                    >
-                      <IconCheck className="w-3 h-3 text-black" strokeWidth={3} />
-                    </motion.div>
-                  )}
-
-                  {/* Label */}
-                  <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
-                    <p className="text-white text-xs font-bold leading-tight">{camera.name}</p>
                   </div>
-                </button>
-              ))}
+
+                  {/* Camera Grid */}
+                  <div className="p-3 grid grid-cols-2 gap-2.5">
+                    {CAMERA_ANGLES.map((camera) => (
+                      <Menu.Item
+                        key={camera.id}
+                        onSelect={() => setSelectedCamera(camera.id)}
+                        className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 cursor-pointer outline-none ${
+                          selectedCamera === camera.id
+                            ? "ring-2 ring-white shadow-lg shadow-white/10"
+                            : "ring-1 ring-white/10"
+                        }`}
+                      >
+                        {/* Background */}
+                        <div className={`absolute inset-0 bg-gradient-to-br ${
+                          camera.id === 1 ? "from-emerald-600/80 via-emerald-900/80 to-black" :
+                          camera.id === 2 ? "from-blue-600/80 via-blue-900/80 to-black" :
+                          camera.id === 3 ? "from-purple-600/80 via-purple-900/80 to-black" :
+                          "from-orange-600/80 via-orange-900/80 to-black"
+                        }`} />
+
+                        {/* Live badge */}
+                        {camera.id === 1 && (
+                          <div className="absolute top-2 right-2 flex items-center gap-1 bg-red-600 px-1.5 py-0.5 rounded text-[10px]">
+                            <span className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
+                            <span className="font-bold text-white">LIVE</span>
+                          </div>
+                        )}
+
+                        {/* Selection indicator */}
+                        {selectedCamera === camera.id && (
+                          <div className="absolute top-2 left-2 w-5 h-5 bg-white rounded-full flex items-center justify-center shadow-md">
+                            <IconCheck className="w-3 h-3 text-black" strokeWidth={3} />
+                          </div>
+                        )}
+
+                        {/* Label */}
+                        <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/90 to-transparent">
+                          <p className="text-white text-xs font-bold leading-tight">{camera.name}</p>
+                        </div>
+                      </Menu.Item>
+                    ))}
+                  </div>
+              </Menu.Content>
+              )}
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        </Menu.Container>
+      </Menu.Root>
+    </div>
   )
 }
 
@@ -140,144 +137,142 @@ const MATCH_STATS = [
   { label: "الأخطاء", home: 11, away: 14 },
 ]
 
-// --- Stats Dropdown ---
-export function StatsOverlay({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+// --- Stats Menu ---
+export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const [activeTab, setActiveTab] = useState<"stats" | "events">("stats")
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={onClose} />
-          
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-32 right-6 z-50 w-[340px] overflow-hidden"
-            style={{
-              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              borderRadius: '20px',
-              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              transformOrigin: 'bottom right'
-            }}
-            dir="rtl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Live Score Header */}
-            <div className="relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/30 via-black/50 to-blue-900/30" />
-
-              <div className="relative px-4 py-3">
-                <div className="flex items-center justify-between">
-                  {/* Home Team */}
-                  <div className="flex flex-col items-center gap-1">
-                    <AlAhlyLogo className="w-10 h-10 drop-shadow-lg" />
-                    <span className="text-white text-[10px] font-bold">{TEAM_COLORS.home.name}</span>
-                  </div>
-
-                  {/* Score */}
-                  <div className="flex flex-col items-center">
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl font-black text-white tabular-nums">3</span>
-                      <span className="text-white/30 text-xl font-light">:</span>
-                      <span className="text-3xl font-black text-white tabular-nums">3</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-1 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
-                      <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
-                      <span className="text-red-400 text-[10px] font-bold">78:32</span>
-                    </div>
-                  </div>
-
-                  {/* Away Team */}
-                  <div className="flex flex-col items-center gap-1">
-                    <AlHilalLogo className="w-10 h-10 drop-shadow-lg" />
-                    <span className="text-white text-[10px] font-bold">{TEAM_COLORS.away.name}</span>
-                  </div>
+    <div className="relative">
+      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container 
+            className={`z-50 overflow-hidden transition-colors ${
+                isOpen 
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  : 'bg-transparent hover:bg-white/10'
+              }`}
+               menuRadius={24}
+               buttonRadius={24}
+               buttonSize={{ width: 44, height: 44 }}
+               style={{ width: isOpen ? '420px' : '44px' }}
+            >
+            <div className="flex flex-col">
+              <Menu.Trigger>
+                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                    <IconChartBar className="w-5 h-5" />
                 </div>
-              </div>
-            </div>
+              </Menu.Trigger>
+              
+              {isOpen && (
+              <Menu.Content className="p-0">
+                  {/* Live Score Header */}
+                  <div className="relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/30 via-black/50 to-blue-900/30" />
 
-            {/* Tabs */}
-            <div className="flex border-b border-white/10">
-              {[
-                { id: "stats", label: "الإحصائيات", icon: IconRadar },
-                { id: "events", label: "الأحداث", icon: IconBallFootball },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as "stats" | "events")}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold transition-all active:bg-white/5 ${
-                    activeTab === tab.id
-                      ? "text-white bg-white/5 border-b-2 border-white"
-                      : "text-white/50"
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+                    <div className="relative px-4 py-3">
+                      <div className="flex items-center justify-between">
+                        {/* Home Team */}
+                        <div className="flex flex-col items-center gap-1">
+                          <AlAhlyLogo className="w-10 h-10 drop-shadow-lg" />
+                          <span className="text-white text-[10px] font-bold">{TEAM_COLORS.home.name}</span>
+                        </div>
 
-            {/* Stats Content */}
-            <div className="px-4 py-3 space-y-3 max-h-[250px] overflow-y-auto hide-scrollbar">
-              {activeTab === "stats" ? (
-                MATCH_STATS.map((stat, index) => {
-                  const total = stat.home + stat.away
-                  const homePercent = (stat.home / total) * 100
-                  const isPossession = stat.type === "possession"
+                        {/* Score */}
+                        <div className="flex flex-col items-center">
+                          <div className="flex items-center gap-3">
+                            <span className="text-3xl font-black text-white tabular-nums">3</span>
+                            <span className="text-white/30 text-xl font-light">:</span>
+                            <span className="text-3xl font-black text-white tabular-nums">3</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
+                            <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
+                            <span className="text-red-400 text-[10px] font-bold">78:32</span>
+                          </div>
+                        </div>
 
-                  return (
-                    <motion.div
-                      key={stat.label}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="space-y-1.5"
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="text-white font-bold text-xs tabular-nums">
-                          {stat.home}{isPossession ? "%" : ""}
-                        </span>
-                        <span className="text-white/60 text-[11px] font-medium">{stat.label}</span>
-                        <span className="text-white font-bold text-xs tabular-nums">
-                          {stat.away}{isPossession ? "%" : ""}
-                        </span>
+                        {/* Away Team */}
+                        <div className="flex flex-col items-center gap-1">
+                          <AlHilalLogo className="w-10 h-10 drop-shadow-lg" />
+                          <span className="text-white text-[10px] font-bold">{TEAM_COLORS.away.name}</span>
+                        </div>
                       </div>
-                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden flex">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${homePercent}%` }}
-                          transition={{ duration: 0.8, delay: index * 0.1 }}
-                          className="h-full rounded-full"
-                          style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.home.primary}, ${TEAM_COLORS.home.secondary})` }}
-                        />
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${100 - homePercent}%` }}
-                          transition={{ duration: 0.8, delay: index * 0.1 }}
-                          className="h-full rounded-full"
-                          style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.away.secondary}, ${TEAM_COLORS.away.primary})` }}
-                        />
+                    </div>
+                  </div>
+
+                  {/* Tabs */}
+                  <div className="flex border-b border-white/10">
+                    {[
+                      { id: "stats", label: "الإحصائيات", icon: IconRadar },
+                      { id: "events", label: "الأحداث", icon: IconBallFootball },
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as "stats" | "events")}
+                        className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold transition-all active:bg-white/5 ${
+                          activeTab === tab.id
+                            ? "text-white bg-white/5 border-b-2 border-white"
+                            : "text-white/50"
+                        }`}
+                      >
+                        <tab.icon className="w-4 h-4" />
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Stats Content */}
+                  <div className="px-4 py-3 space-y-3 max-h-[250px] overflow-y-auto hide-scrollbar">
+                    {activeTab === "stats" ? (
+                      MATCH_STATS.map((stat, index) => {
+                        const total = stat.home + stat.away
+                        const homePercent = (stat.home / total) * 100
+                        const isPossession = stat.type === "possession"
+
+                        return (
+                          <div
+                            key={stat.label}
+                            className="space-y-1.5"
+                          >
+                            <div className="flex justify-between items-center">
+                              <span className="text-white font-bold text-xs tabular-nums">
+                                {stat.home}{isPossession ? "%" : ""}
+                              </span>
+                              <span className="text-white/60 text-[11px] font-medium">{stat.label}</span>
+                              <span className="text-white font-bold text-xs tabular-nums">
+                                {stat.away}{isPossession ? "%" : ""}
+                              </span>
+                            </div>
+                            <div className="h-1.5 bg-white/10 rounded-full overflow-hidden flex">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${homePercent}%` }}
+                                transition={{ duration: 0.8 }}
+                                className="h-full rounded-full"
+                                style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.home.primary}, ${TEAM_COLORS.home.secondary})` }}
+                              />
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${100 - homePercent}%` }}
+                                transition={{ duration: 0.8 }}
+                                className="h-full rounded-full"
+                                style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.away.secondary}, ${TEAM_COLORS.away.primary})` }}
+                              />
+                            </div>
+                          </div>
+                        )
+                      })
+                    ) : (
+                      <div className="text-center text-white/40 py-8">
+                        <IconBallFootball className="w-10 h-10 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">الأحداث ستظهر هنا</p>
                       </div>
-                    </motion.div>
-                  )
-                })
-              ) : (
-                <div className="text-center text-white/40 py-8">
-                  <IconBallFootball className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">الأحداث ستظهر هنا</p>
-                </div>
+                    )}
+                  </div>
+              </Menu.Content>
               )}
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        </Menu.Container>
+      </Menu.Root>
+    </div>
   )
 }
 
@@ -288,160 +283,135 @@ const COMMENTATORS = [
   { id: 3, name: "John Francis", lang: "EN", icon: IconMicrophone },
 ]
 
-import { AudioBalanceSlider } from "./audio-balance-slider"
-import { IconChevronDown } from "@tabler/icons-react"
-import { Menu } from "bloom-menu"
+// --- Audio Menu ---
 
-// --- Audio Control Dropdown ---
-export function AudioControl({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+
+// --- Audio Menu ---
+export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const [activeCommentator, setActiveCommentator] = useState(1)
   const [audioBalance, setAudioBalance] = useState(50) // 0 = Commentator, 100 = Stadium
-  const [isCommentatorOpen, setIsCommentatorOpen] = useState(false)
 
   // When stadium volume is 100%, commentator is effectively disabled
   const isCommentatorDisabled = audioBalance >= 100
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={onClose} />
-          
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-32 right-6 z-50 w-[320px] overflow-visible" // Overflow visible for nested dropdown
-            style={{
-              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              borderRadius: '24px',
-              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              transformOrigin: 'bottom right'
-            }}
-            dir="rtl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between">
-              <div>
-                <h3 className="text-white font-bold text-lg">مزج الصوت</h3>
-                <p className="text-white/40 text-xs mt-1">تخصيص تجربة الصوت</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
-                <IconVolume className="text-white/80" />
-              </div>
-            </div>
+    <div className="relative">
+      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container 
+               className={`z-50 overflow-hidden transition-colors ${
+                isOpen 
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  : 'bg-transparent hover:bg-white/10'
+              }`}
+               menuRadius={24}
+               buttonRadius={24}
+               buttonSize={{ width: 44, height: 44 }}
+               style={{ width: isOpen ? '360px' : '44px' }}
+            >
+            <div className="flex flex-col">
+              <Menu.Trigger>
+                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                    <IconVolume className="w-5 h-5" />
+                </div>
+              </Menu.Trigger>
 
-            <div className="p-5 space-y-6">
-              
-              {/* Commentator Selection using bloom-menu */}
-              <div className="space-y-3 relative z-20">
-                <label className="text-white/60 text-xs font-bold block px-1">المعلق الصوتي</label>
-                
-                <div className="relative">
-                  <Menu.Root 
-                    direction="bottom" 
-                    anchor="start"
-                    open={isCommentatorOpen}
-                    onOpenChange={setIsCommentatorOpen}
-                  >
-                    <Menu.Trigger className="w-full">
-                       <button
-                        disabled={isCommentatorDisabled}
-                        className={`w-full flex items-center justify-between p-4 rounded-xl transition-all border ${
-                          isCommentatorOpen 
-                            ? 'bg-white/10 border-white/20' 
-                            : 'bg-white/5 border-white/5 hover:bg-white/10'
-                        } ${isCommentatorDisabled ? 'opacity-50 cursor-not-allowed grayscale' : ''}`}
-                      >
-                        <div className="flex items-center gap-3">
-                           <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] bg-white text-black border border-white`}>
-                               {COMMENTATORS.find(c => c.id === activeCommentator)?.lang}
-                           </span>
-                           <span className="text-white font-bold text-sm">
-                               {COMMENTATORS.find(c => c.id === activeCommentator)?.name}
-                           </span>
-                        </div>
-                        <IconChevronDown className={`w-5 h-5 text-white/40 transition-transform ${isCommentatorOpen ? 'rotate-180' : ''}`} />
-                      </button>
-                    </Menu.Trigger>
+              {isOpen && (
+              <Menu.Content className="p-0">
+                  {/* Header */}
+                  <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-white font-bold text-lg">مزج الصوت</h3>
+                      <p className="text-white/40 text-xs mt-1">تخصيص تجربة الصوت</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+                      <IconVolume className="text-white/80" />
+                    </div>
+                  </div>
 
-                    {/* Menu.Portal removed to fix positioning */}
-                      <Menu.Container 
-                        className="bg-[#1a1a1a] border border-white/10 shadow-2xl overflow-hidden z-[100]"
-                        menuRadius={20}
-                        buttonRadius={12} 
-                        style={{
-                           width: '320px' 
-                        }}
-                      >
-                        <Menu.Content className="p-1">
-                          {COMMENTATORS.map(commentator => {
-                             const isSelected = activeCommentator === commentator.id
-                             return (
-                              <Menu.Item 
-                                key={commentator.id}
-                                onSelect={() => {
-                                  setActiveCommentator(commentator.id)
-                                  setIsCommentatorOpen(false) 
-                                }}
-                                className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors group cursor-pointer outline-none ${
-                                  isSelected ? 'bg-transparent' : 'hover:bg-white/5 focus:bg-white/5'
-                                }`}
-                              >
-                                {/* Right: Badge + Name */}
-                                <div className="flex items-center gap-3">
-                                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
-                                    isSelected 
-                                      ? 'bg-white text-black border-white' 
-                                      : 'bg-transparent text-white/40 border-white/20 group-hover:border-white/40'
-                                  }`}>
-                                    {commentator.lang}
-                                  </span>
-                                  <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
-                                    {commentator.name}
-                                  </span>
+                  <div className="p-5 space-y-6">
+                    
+                    {/* Commentator Selection using Menu.SubMenu */}
+                    <div className="space-y-3 relative z-20">
+                      <Menu.SubMenu id="commentators">
+                          <Menu.SubMenuTrigger className="w-full">
+                            {(isActive) => (
+                                <div className="w-full flex items-center justify-between p-4 rounded-xl transition-all border border-white/5 bg-white/5 hover:bg-white/10 cursor-pointer">
+                                  <div className="flex items-center gap-3">
+                                     <IconMicrophone className="w-5 h-5 text-white/60" />
+                                     <div className="flex flex-col items-start gap-1">
+                                        <span className="text-xs font-bold text-white/60">المعلق الصوتي</span>
+                                        <span className="text-sm font-bold text-white">{COMMENTATORS.find(c => c.id === activeCommentator)?.name}</span>
+                                     </div>
+                                  </div>
+                                  <IconChevronLeft className={`w-5 h-5 text-white/40 transition-transform ${isActive ? '-rotate-90' : ''}`} />
                                 </div>
+                            )}
+                          </Menu.SubMenuTrigger>
+                          <Menu.SubMenuContent className="absolute top-0 left-0 w-full h-full bg-[#1a1a1a] z-50 flex flex-col">
+                             {/* Submenu Header */}
+                             <div className="flex items-center gap-3 p-4 border-b border-white/10">
+                                   <button className="w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white pointer-events-none opacity-50">
+                                      {/* Back button logic is internal to bloom-menu typically, or we need to find how to trigger back. 
+                                          For now keeping visual but disabled as I can't confirm API. */}
+                                      <IconChevronLeft className="w-5 h-5 rotate-180" />
+                                   </button>
+                                <span className="text-white font-bold">اختيار المعلق</span>
+                             </div>
+                             
+                             <div className="p-2 space-y-1">
+                                {COMMENTATORS.map(commentator => {
+                                  const isSelected = activeCommentator === commentator.id
+                                  return (
+                                    <Menu.Item 
+                                      key={commentator.id}
+                                      onSelect={() => setActiveCommentator(commentator.id)}
+                                      className={`w-full flex items-center justify-between p-3 rounded-lg transition-colors group cursor-pointer outline-none ${
+                                        isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-3">
+                                        <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
+                                          isSelected 
+                                            ? 'bg-white text-black border-white' 
+                                            : 'bg-transparent text-white/40 border-white/20 group-hover:border-white/40'
+                                        }`}>
+                                          {commentator.lang}
+                                        </span>
+                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                                          {commentator.name}
+                                        </span>
+                                      </div>
+                                      {isSelected && <IconCheck className="w-5 h-5 text-white" />}
+                                    </Menu.Item>
+                                  )
+                                })}
+                             </div>
+                          </Menu.SubMenuContent>
+                      </Menu.SubMenu>
+                    </div>
 
-                                {/* Left: Checkmark (only if selected) */}
-                                <div className="w-6 flex items-center justify-center">
-                                  {isSelected && (
-                                    <IconCheck className="w-5 h-5 text-white" />
-                                  )}
-                                </div>
-                              </Menu.Item>
-                            )
-                          })}
-                        </Menu.Content>
-                      </Menu.Container>
-                  </Menu.Root>
-                </div>
-              </div>
+                    {/* Audio Balance Slider */}
+                    <div className="space-y-4 pt-4">
+                      <div className="flex items-center justify-between px-1">
+                        <label className="text-white/60 text-xs font-bold">توازن الصوت</label>
+                      </div>
+                      
+                      <div className="pb-2">
+                        <AudioBalanceSlider 
+                          value={audioBalance} 
+                          onChange={setAudioBalance} 
+                          isRTL={true}
+                        />
+                      </div>
+                    </div>
 
-              {/* Audio Balance Slider */}
-              <div className="space-y-4 pt-4">
-                <div className="flex items-center justify-between px-1">
-                   <label className="text-white/60 text-xs font-bold">توازن الصوت</label>
-                </div>
-                
-                <div className="pb-2">
-                  <AudioBalanceSlider 
-                    value={audioBalance} 
-                    onChange={setAudioBalance} 
-                    isRTL={true}
-                  />
-                </div>
-              </div>
-
+                  </div>
+              </Menu.Content>
+              )}
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            </Menu.Container>
+      </Menu.Root>
+    </div>
   )
 }
 
@@ -593,8 +563,8 @@ const PARTICIPANTS = [
   { id: 4, name: "سعود", avatar: "👤", speaking: true, team: "away" },
 ]
 
-// --- Shared Viewing Dropdown ---
-export function SharedViewing({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+// --- Shared Menu ---
+export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
   const [showInvite, setShowInvite] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -604,164 +574,161 @@ export function SharedViewing({ isOpen, onClose }: { isOpen: boolean; onClose: (
   }
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={onClose} />
-          
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute bottom-32 right-6 z-50 w-[300px] overflow-hidden"
-            style={{
-              background: 'linear-gradient(180deg, rgba(38, 38, 38, 0.9) 0%, rgba(26, 26, 26, 0.95) 100%)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              borderRadius: '20px',
-              boxShadow: '0px 8px 32px rgba(0, 0, 0, 0.4), 0px 2px 8px rgba(0, 0, 0, 0.2)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              transformOrigin: 'bottom right'
-            }}
-            dir="rtl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-white/10">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-
-                  <div>
-                    <h3 className="text-white font-bold text-base">Watch Party</h3>
-                    <p className="text-white/50 text-xs">{PARTICIPANTS.length} مشاهدين</p>
-                  </div>
+    <div className="relative">
+      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+        <Menu.Container 
+               className={`z-50 overflow-hidden transition-colors ${
+                isOpen 
+                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  : 'bg-transparent hover:bg-white/10'
+              }`}
+               menuRadius={24}
+               buttonRadius={24}
+               buttonSize={{ width: 44, height: 44 }}
+               style={{ width: isOpen ? '360px' : '44px' }}
+            >
+            <div className="flex flex-col">
+              <Menu.Trigger>
+                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                    <IconShare className="w-5 h-5" />
                 </div>
-                <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 rounded-full border border-emerald-500/30">
-                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                  <span className="text-emerald-400 text-[10px] font-bold">LIVE</span>
-                </div>
-              </div>
-            </div>
+              </Menu.Trigger>
 
-            {/* Participants */}
-            <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto hide-scrollbar">
-              {PARTICIPANTS.map((p, index) => (
-                <motion.div
-                  key={p.id}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className={`flex items-center gap-3 p-3 rounded-xl transition-all active:bg-white/10 ${
-                    p.speaking ? "bg-white/5" : ""
-                  }`}
-                >
-                  {/* Avatar */}
-                  <div className="relative">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
-                      p.team === "home"
-                        ? "bg-gradient-to-br from-emerald-500/30 to-emerald-600/30 border-2 border-emerald-500/30"
-                        : "bg-gradient-to-br from-blue-500/30 to-blue-600/30 border-2 border-blue-500/30"
-                    }`}>
-                      {p.avatar}
+              {isOpen && (
+              <Menu.Content className="p-0">
+                  {/* Header */}
+                  <div className="px-5 py-4 border-b border-white/10">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <h3 className="text-white font-bold text-base">Watch Party</h3>
+                          <p className="text-white/50 text-xs">{PARTICIPANTS.length} مشاهدين</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/20 rounded-full border border-emerald-500/30">
+                        <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                        <span className="text-emerald-400 text-[10px] font-bold">LIVE</span>
+                      </div>
                     </div>
-                    {p.speaking && (
-                      <motion.div
-                        animate={{ scale: [1, 1.2, 1] }}
-                        transition={{ repeat: Infinity, duration: 1 }}
-                        className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-black"
+                  </div>
+
+                  {/* Participants */}
+                  <div className="p-2 space-y-1 max-h-[200px] overflow-y-auto hide-scrollbar">
+                    {PARTICIPANTS.map((p, index) => (
+                      <div
+                        key={p.id}
+                        className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
+                          p.speaking ? "bg-white/5" : ""
+                        }`}
                       >
-                        <IconMicrophone className="w-2 h-2 text-white" />
+                        {/* Avatar */}
+                        <div className="relative">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
+                            p.team === "home"
+                              ? "bg-gradient-to-br from-emerald-500/30 to-emerald-600/30 border-2 border-emerald-500/30"
+                              : "bg-gradient-to-br from-blue-500/30 to-blue-600/30 border-2 border-blue-500/30"
+                          }`}>
+                            {p.avatar}
+                          </div>
+                          {p.speaking && (
+                            <motion.div
+                              animate={{ scale: [1, 1.2, 1] }}
+                              transition={{ repeat: Infinity, duration: 1 }}
+                              className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center border-2 border-black"
+                            >
+                              <IconMicrophone className="w-2 h-2 text-white" />
+                            </motion.div>
+                          )}
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1">
+                          <p className="text-white text-sm font-bold">{p.name}</p>
+                          {p.speaking && (
+                            <p className="text-emerald-400 text-xs font-medium">يتحدث الآن...</p>
+                          )}
+                        </div>
+
+                        {/* Audio visualizer */}
+                        {p.speaking && (
+                          <div className="flex items-end gap-0.5 h-4">
+                            {[1, 2, 3, 4].map((bar) => (
+                              <motion.div
+                                key={bar}
+                                animate={{ height: ["20%", "100%", "40%", "80%", "20%"] }}
+                                transition={{ repeat: Infinity, duration: 0.6, delay: bar * 0.1 }}
+                                className="w-1 bg-emerald-500 rounded-full"
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Invite Section */}
+                  <AnimatePresence>
+                    {showInvite && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="border-t border-white/10 overflow-hidden"
+                      >
+                        <div className="p-3">
+                          <p className="text-white/50 text-xs text-center mb-3">شارك الرابط مع أصدقائك</p>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={handleCopyLink}
+                              className="flex-1 flex items-center justify-center gap-2 py-3 bg-white/10 active:bg-white/20 rounded-xl transition-colors"
+                            >
+                              {copied ? (
+                                <>
+                                  <IconCheck className="w-4 h-4 text-emerald-400" />
+                                  <span className="text-emerald-400 text-sm font-bold">تم النسخ!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <IconLink className="w-4 h-4 text-white" />
+                                  <span className="text-white text-sm font-bold">نسخ الرابط</span>
+                                </>
+                              )}
+                            </button>
+                            <button
+                              className="w-10 h-10 bg-[#25D366] active:bg-[#22c55e] rounded-xl flex items-center justify-center transition-colors"
+                            >
+                              <IconBrandWhatsapp className="w-5 h-5 text-white" />
+                            </button>
+                          </div>
+                        </div>
                       </motion.div>
                     )}
-                  </div>
+                  </AnimatePresence>
 
-                  {/* Info */}
-                  <div className="flex-1">
-                    <p className="text-white text-sm font-bold">{p.name}</p>
-                    {p.speaking && (
-                      <p className="text-emerald-400 text-xs font-medium">يتحدث الآن...</p>
-                    )}
+                  {/* Footer */}
+                  <div className="p-3 border-t border-white/10 flex gap-2">
+                    <button
+                      onClick={() => setShowInvite(!showInvite)}
+                      className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all active:scale-95 ${
+                        showInvite
+                          ? "bg-white text-black"
+                          : "bg-gradient-to-r from-violet-600 to-purple-600 text-white"
+                      }`}
+                    >
+                      <IconUserPlus className="w-4 h-4" />
+                      دعوة صديق
+                    </button>
+                    <button
+                      className="w-10 h-10 bg-red-500/20 active:bg-red-500/30 text-red-400 rounded-xl flex items-center justify-center transition-colors active:scale-95"
+                    >
+                      <IconMicrophoneOff className="w-5 h-5" />
+                    </button>
                   </div>
-
-                  {/* Audio visualizer */}
-                  {p.speaking && (
-                    <div className="flex items-end gap-0.5 h-4">
-                      {[1, 2, 3, 4].map((bar) => (
-                        <motion.div
-                          key={bar}
-                          animate={{ height: ["20%", "100%", "40%", "80%", "20%"] }}
-                          transition={{ repeat: Infinity, duration: 0.6, delay: bar * 0.1 }}
-                          className="w-1 bg-emerald-500 rounded-full"
-                        />
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Invite Section */}
-            <AnimatePresence>
-              {showInvite && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="border-t border-white/10 overflow-hidden"
-                >
-                  <div className="p-3">
-                    <p className="text-white/50 text-xs text-center mb-3">شارك الرابط مع أصدقائك</p>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={handleCopyLink}
-                        className="flex-1 flex items-center justify-center gap-2 py-3 bg-white/10 active:bg-white/20 rounded-xl transition-colors"
-                      >
-                        {copied ? (
-                          <>
-                            <IconCheck className="w-4 h-4 text-emerald-400" />
-                            <span className="text-emerald-400 text-sm font-bold">تم النسخ!</span>
-                          </>
-                        ) : (
-                          <>
-                            <IconLink className="w-4 h-4 text-white" />
-                            <span className="text-white text-sm font-bold">نسخ الرابط</span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        className="w-10 h-10 bg-[#25D366] active:bg-[#22c55e] rounded-xl flex items-center justify-center transition-colors"
-                      >
-                        <IconBrandWhatsapp className="w-5 h-5 text-white" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
+              </Menu.Content>
               )}
-            </AnimatePresence>
-
-            {/* Footer */}
-            <div className="p-3 border-t border-white/10 flex gap-2">
-              <button
-                onClick={() => setShowInvite(!showInvite)}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all active:scale-95 ${
-                  showInvite
-                    ? "bg-white text-black"
-                    : "bg-gradient-to-r from-violet-600 to-purple-600 text-white"
-                }`}
-              >
-                <IconUserPlus className="w-4 h-4" />
-                دعوة صديق
-              </button>
-              <button
-                className="w-10 h-10 bg-red-500/20 active:bg-red-500/30 text-red-400 rounded-xl flex items-center justify-center transition-colors active:scale-95"
-              >
-                <IconMicrophoneOff className="w-5 h-5" />
-              </button>
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+            </Menu.Container>
+      </Menu.Root>
+    </div>
   )
 }
