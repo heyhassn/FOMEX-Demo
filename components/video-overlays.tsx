@@ -82,7 +82,7 @@ const MENU_HEIGHTS = {
   stats: 375,
   audio: 316,
   shared: 340,
-  settings: 300,
+  settings: 304,
 }
 
 // --- Camera Menu ---
@@ -102,8 +102,12 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               buttonRadius={24}
               buttonSize={{ width: 44, height: 44 }}
               menuWidth={300}
+              style={{ 
+                marginBottom: isOpen ? '16px' : '0',
+                transition: "margin-bottom 0.3s ease"
+              }}
             >
-            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.camera : 'auto' }}>
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.camera : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconVideo className="w-5 h-5" />
@@ -205,8 +209,12 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
                menuWidth={300}
+               style={{ 
+                 marginBottom: isOpen ? '16px' : '0',
+                 transition: "margin-bottom 0.3s ease"
+               }}
             >
-            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.stats : 'auto' }}>
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.stats : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconChartBar className="w-5 h-5" />
@@ -365,7 +373,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                  transition: "margin-bottom 0.3s ease"
                }}
             >
-            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.audio : 'auto' }}>
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.audio : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconVolume className="w-5 h-5" />
@@ -755,9 +763,13 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
                menuWidth={280}
-               style={{ maxWidth: 'calc(100vw - 32px)' }}
+               style={{ 
+                 maxWidth: 'calc(100vw - 32px)',
+                 marginBottom: isOpen ? '16px' : '0',
+                 transition: "margin-bottom 0.3s ease"
+               }}
             >
-            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 'auto' }}>
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconShare className="w-5 h-5" />
@@ -900,7 +912,7 @@ const QUALITY_OPTIONS = [
 ]
 
 export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [selectedQuality, setSelectedQuality] = useState('weak')
+  const [selectedQuality, setSelectedQuality] = useState('high')
 
   return (
     <div className="relative">
@@ -919,7 +931,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                 transition: "margin-top 0.3s ease"
               }}
             >
-            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 'auto' }}>
+            <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
                     <IconSettings className="w-6 h-6" />
@@ -929,14 +941,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
               {isOpen && (
               <Menu.Content className="p-0">
                 <div dir="rtl">
-                  {/* Header */}
-                  <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div>
-                        <h3 className="text-white font-bold text-base">الجودة</h3>
-                      </div>
-                    </div>
-                  </div>
+
 
                   {/* Options List */}
                   <div className="p-2 space-y-1">

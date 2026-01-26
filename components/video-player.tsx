@@ -570,13 +570,28 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     e.stopPropagation()
                     togglePlay()
                     }}
-                    className="w-20 h-20 rounded-full bg-black/40 flex items-center justify-center backdrop-blur-sm border border-white/10 pointer-events-auto hover:bg-black/60 active:scale-95 transition-all group-hover/video:scale-110"
+                    className="w-24 h-24 flex items-center justify-center pointer-events-auto active:scale-95 transition-all group-hover/video:scale-110"
                 >
-                    {!isPlaying ? (
-                    <IconPlayerPlay className="w-10 h-10 text-white ml-1" fill="white" />
-                    ) : (
-                    <IconPlayerPause className="w-10 h-10 text-white" fill="white" />
-                    )}
+                    <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                            key={isPlaying ? "pause" : "play"}
+                            initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                            exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                            transition={{
+                                type: "spring",
+                                duration: 0.3,
+                                bounce: 0,
+                            }}
+                            className="flex items-center justify-center"
+                        >
+                            {!isPlaying ? (
+                            <IconPlayerPlay className="w-20 h-20 text-white ml-2 drop-shadow-lg" fill="white" />
+                            ) : (
+                            <IconPlayerPause className="w-20 h-20 text-white drop-shadow-lg" fill="white" />
+                            )}
+                        </motion.div>
+                    </AnimatePresence>
                 </button>
                 </motion.div>
             )}
@@ -635,7 +650,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                     if (open) {
                                       setActiveMenu('none') // Close bottom menus if opening top settings
                                     } else {
-                                      resetHideTimeout()
+                                        setIsSettingsOpen(false)
+                                        resetHideTimeout()
+                                        lastMenuInteractRef.current = Date.now()
                                     }
                                 }} 
                             />
@@ -791,8 +808,23 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                         
                         {/* Left: Play/Pause, Live Indicator/Button */}
                         <div className="flex items-center gap-4">
-                            <button onClick={togglePlay} className="hover:text-gray-300 text-white transition-colors">
-                                {isPlaying ? <IconPlayerPause className="w-7 h-7" fill="currentColor" /> : <IconPlayerPlay className="w-7 h-7" fill="currentColor" />}
+                            <button onClick={togglePlay} className="hover:text-gray-300 text-white transition-colors w-7 h-7 flex items-center justify-center">
+                                <AnimatePresence mode="popLayout" initial={false}>
+                                    <motion.div
+                                        key={isPlaying ? "pause" : "play"}
+                                        initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                                        exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                        transition={{
+                                            type: "spring",
+                                            duration: 0.3,
+                                            bounce: 0,
+                                        }}
+                                        className="flex items-center justify-center"
+                                    >
+                                        {isPlaying ? <IconPlayerPause className="w-7 h-7" fill="currentColor" /> : <IconPlayerPlay className="w-7 h-7" fill="currentColor" />}
+                                    </motion.div>
+                                </AnimatePresence>
                             </button>
                             
                             {/* Smart Live Indicator - Shows status when live, becomes button when behind */}
@@ -869,7 +901,22 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             </div>
 
                             <button onClick={toggleFullscreen} className="p-3 min-w-11 min-h-11 flex items-center justify-center text-white hover:scale-110 transition-transform">
-                                {isFullscreen ? <IconMinimize className="w-6 h-6" /> : <IconMaximize className="w-6 h-6" />}
+                                <AnimatePresence mode="popLayout" initial={false}>
+                                    <motion.div
+                                        key={isFullscreen ? "minimize" : "maximize"}
+                                        initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                                        exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                        transition={{
+                                            type: "spring",
+                                            duration: 0.3,
+                                            bounce: 0,
+                                        }}
+                                        className="flex items-center justify-center"
+                                    >
+                                        {isFullscreen ? <IconMinimize className="w-6 h-6" /> : <IconMaximize className="w-6 h-6" />}
+                                    </motion.div>
+                                </AnimatePresence>
                             </button>
                         </div>
                     </div>
