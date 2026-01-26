@@ -598,14 +598,15 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
             )}
             </AnimatePresence>
 
-            {/* Top Gradient Overlay */}
+            {/* Full Screen Overlay */}
             <AnimatePresence>
             {showControls && (
                 <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/80 to-transparent pointer-events-none"
+                className="absolute inset-0 pointer-events-none"
+                style={{ background: 'linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.00) 16.67%), rgba(0, 0, 0, 0.30)' }}
                 />
             )}
             </AnimatePresence>
@@ -667,18 +668,6 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                 )}
             </AnimatePresence>
 
-            {/* Bottom Gradient Overlay */}
-            <AnimatePresence>
-            {showControls && (
-                <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/80 to-transparent pointer-events-none"
-                />
-            )}
-            </AnimatePresence>
 
             {/* Controls Container */}
             <AnimatePresence>
