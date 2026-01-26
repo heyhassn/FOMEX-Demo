@@ -6,88 +6,37 @@ import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
 import {
   IconVideo,
-  IconVolume,
   IconUsers,
-  IconTrophy,
   IconCheck,
   IconMicrophone,
   IconMicrophoneOff,
-  IconHeadphones,
   IconUserPlus,
-  IconBrandWhatsapp,
-  IconBrandFacebook,
-  IconBrandX,
-  IconMail,
   IconX,
-  IconLink,
-  IconRadar,
-  IconBallFootball,
   IconChartBar,
-  IconShare,
   IconChevronLeft,
   IconSettings2,
-  IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
-import { Menu } from "bloom-menu" // Move import up
+import { Menu } from "bloom-menu"
 import { AudioBalanceSlider } from "./audio-balance-slider"
-
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
 
-const TEAM_COLORS = {
-  home: { primary: "#059669", secondary: "#10b981", name: "الأهلي" },
-  away: { primary: "#2563eb", secondary: "#3b82f6", name: "الهلال" }
-}
+// Shared utilities
+import { getInitials, getAvatarColor } from "@/lib/avatar-utils"
+import { MENU_HEIGHTS, TEAM_COLORS } from "@/lib/constants"
 
-const AVATAR_COLORS = [
-  { name: 'Green', text: 'text-[#00bc6d]', bg: 'bg-[#00bc6d]/25' },
-  { name: 'Fuchsia', text: 'text-[#ff00b5]', bg: 'bg-[#ff00b5]/25' },
-  { name: 'Yellow', text: 'text-[#ffba00]', bg: 'bg-[#ffba00]/25' },
-  { name: 'Maron', text: 'text-[#ffb79d]', bg: 'bg-[#ffb79d]/25' },
-  { name: 'Violet', text: 'text-[#a700ff]', bg: 'bg-[#a700ff]/25' },
-  { name: 'Sea', text: 'text-[#82dbe6]', bg: 'bg-[#82dbe6]/25' },
-  { name: 'Blue', text: 'text-[#0068ff]', bg: 'bg-[#0068ff]/25' },
-  { name: 'Taupe', text: 'text-[#e6d1ad]', bg: 'bg-[#e6d1ad]/25' },
-]
+// Data imports
+import { CAMERA_ANGLES } from "@/data/camera-angles"
+import { COMMENTATORS } from "@/data/commentators"
+import { PARTICIPANTS, SHARE_OPTIONS, DEMO_SHARE_LINK, type Participant } from "@/data/participants"
+import { MATCH_STATS } from "@/data/match-stats"
+import { QUALITY_OPTIONS, DEFAULT_QUALITY } from "@/data/quality-options"
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/[\s_-]+/)
-  if (parts.length === 0) return ""
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-  return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase()
-}
-
-function getAvatarColor(name: string) {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const index = Math.abs(hash) % AVATAR_COLORS.length
-  return AVATAR_COLORS[index]
-}
-
-// Camera angle data
-const CAMERA_ANGLES = [
-  { id: 1, name: "البث الرئيسي", subtitle: "Main Broadcast", active: true, image: "/camera-views/main.png" },
-  { id: 2, name: "خلف المرمى", subtitle: "Behind Goal", image: "/camera-views/behind-goal.png" },
-  { id: 3, name: "الزاوية التكتيكية", subtitle: "Tactical View", image: "/camera-views/tactical.png" },
-  { id: 4, name: "المدرجات", subtitle: "Fan Cam", image: "/camera-views/fans.png" },
-]
-
-// --- Menu Heights Configuration ---
-// Edit these numbers to change the height of each menu
-const MENU_HEIGHTS = {
-  camera: 244,
-  stats: 440,
-  audio: 290,
-  shared: 338,
-  settings: 280,
-}
+// Types
+import type { MenuProps } from "@/types"
 
 // --- Camera Menu ---
-export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+export function CameraMenu({ isOpen, onOpenChange }: MenuProps): JSX.Element {
   const [selectedCamera, setSelectedCamera] = useState(1)
 
   return (
@@ -184,17 +133,8 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
   )
 }
 
-// Stats data
-const MATCH_STATS = [
-  { label: "الإستحواذ", home: 45, away: 55, type: "possession" },
-  { label: "التسديدات", home: 12, away: 8 },
-  { label: "على المرمى", home: 6, away: 4 },
-  { label: "التمريرات", home: 387, away: 421 },
-  { label: "الأخطاء", home: 11, away: 14 },
-]
-
 // --- Stats Menu ---
-export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+export function StatsMenu({ isOpen, onOpenChange }: MenuProps): JSX.Element {
   return (
     <div className="relative">
       <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
@@ -288,18 +228,8 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
   )
 }
 
-// Commentators data
-const COMMENTATORS = [
-  { id: 1, name: "فارس عوض", lang: "عربي", icon: IconMicrophone },
-  { id: 2, name: "عبد الله الحربي", lang: "عربي", icon: IconMicrophone },
-  { id: 3, name: "John Francis", lang: "EN", icon: IconMicrophone },
-]
-
 // --- Audio Menu ---
-
-
-// --- Audio Menu ---
-export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+export function AudioMenu({ isOpen, onOpenChange }: MenuProps): JSX.Element {
   const [activeCommentator, setActiveCommentator] = useState(1)
   const [audioBalance, setAudioBalance] = useState(50) // 0 = Commentator, 100 = Stadium
 
@@ -426,13 +356,13 @@ export interface FantasyToastProps {
   type?: 'goal' | 'yellow-card' | 'red-card' | 'assist'
 }
 
-export function FantasyToastContent({ 
+export function FantasyToastContent({
   title = "لاعبك سجّل هدفًــا!",
-  playerName, 
+  playerName,
   points = 50,
-  playerImage = "https://github.com/shadcn.png", // Placeholder as requested
+  playerImage = "https://github.com/shadcn.png",
   type = 'goal'
-}: FantasyToastProps) {
+}: FantasyToastProps): JSX.Element {
   
   // Determine variant config
   const config = {
@@ -538,7 +468,7 @@ export function FantasyToastContent({
 // --- Show Fantasy Toast Function ---
 export function showFantasyToast(
   props: FantasyToastProps & { id?: string } = { playerName: "كريم بنزيما", points: 50, type: 'goal' }
-) {
+): void {
   toast.custom(
     () => <FantasyToastContent {...props} />,
     {
@@ -557,36 +487,24 @@ export function showFantasyToast(
   )
 }
 
-// Shared viewing participants
-const PARTICIPANTS = [
-  { id: 1, name: "أنت", team: "home", isMe: true },
-  { id: 2, name: "فيصل", team: "away" },
-  { id: 3, name: "سعود", team: "home" },
-  { id: 4, name: "بندر", team: "away" },
-]
-
-// Share options for the modal
-const SHARE_OPTIONS = [
-  { id: 'whatsapp', label: 'واتساب', icon: IconBrandWhatsapp, color: 'bg-[#25D366]', iconColor: 'text-white' },
-  { id: 'facebook', label: 'فيسبوك', icon: IconBrandFacebook, color: 'bg-[#1877F2]', iconColor: 'text-white' },
-  { id: 'x', label: 'X', icon: IconBrandX, color: 'bg-white', iconColor: 'text-black' },
-  { id: 'email', label: 'بريد', icon: IconMail, color: 'bg-[#6b7280]', iconColor: 'text-white' },
-]
-
 // --- Invite Modal ---
-function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }): JSX.Element | null {
   const [copied, setCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const shareLink = "https://app.thmanyah.com/party/we23234"
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(shareLink)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(DEMO_SHARE_LINK)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (error) {
+      // Clipboard API may not be available in some contexts
+      console.warn('Failed to copy to clipboard:', error)
+    }
   }
 
   if (!mounted) return null
@@ -647,7 +565,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                 <div className="flex items-center gap-2 p-1.5 bg-white/5 rounded-xl border border-white/10">
                   <input
                     type="text"
-                    value={shareLink}
+                    value={DEMO_SHARE_LINK}
                     readOnly
                     className="flex-1 bg-transparent text-xs text-[#808080] px-2 outline-none text-left"
                     dir="ltr"
@@ -674,7 +592,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
 }
 
 // --- Shared Menu ---
-export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
+export function SharedMenu({ isOpen, onOpenChange }: MenuProps): JSX.Element {
   const [isMuted, setIsMuted] = useState(false)
   const [showInviteModal, setShowInviteModal] = useState(false)
 
@@ -772,7 +690,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                           const avatarColor = getAvatarColor(p.name)
                           const initials = getInitials(p.name)
                           // Sync speaking state with mute for current user, simulated for others
-                          const isActuallySpeaking = (p as any).isMe ? !isMuted : simulatedSpeaking[p.id]
+                          const isActuallySpeaking = p.isMe ? !isMuted : simulatedSpeaking[p.id]
 
                           return (
                             <div
@@ -790,9 +708,9 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                                 )}
                                 <div className={`relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden transition-all ${
                                   isActuallySpeaking ? 'ring-2 ring-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.4)]' : ''
-                                } ${!(p as any).avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
-                                  {(p as any).avatar ? (
-                                    <img src={(p as any).avatar} alt={p.name} className="w-full h-full object-cover" />
+                                } ${!p.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
+                                  {p.avatar ? (
+                                    <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
                                   ) : (
                                     <span className={`text-[13px] font-bold select-none ${avatarColor.text}`}>
                                       {initials}
@@ -817,7 +735,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                               </div>
 
                               {/* Audio visualizer for speaking */}
-                              {isActuallySpeaking && !(p as any).isMe && (
+                              {isActuallySpeaking && !p.isMe && (
                                 <div className="flex items-center gap-[3px] h-5 px-2">
                                   {[1, 2, 3, 4].map((bar) => (
                                     <motion.div
@@ -832,7 +750,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                               )}
 
                               {/* Mic actions for current user */}
-                              {(p as any).isMe && (
+                              {p.isMe && (
                                  <button
                                    onClick={(e) => {
                                      e.stopPropagation()
@@ -870,17 +788,8 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
 }
 
 // --- Settings Menu ---
-const QUALITY_OPTIONS = [
-  { id: 'max', label: 'قصـوى' },
-  { id: 'high', label: 'عاليـة' },
-  { id: 'medium', label: 'متوسطـة' },
-  { id: 'low', label: 'منخفضـة' },
-  { id: 'weak', label: 'ضعيفـة' },
-  { id: 'auto', label: 'تلقائـي' },
-]
-
-export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [selectedQuality, setSelectedQuality] = useState('high')
+export function SettingsMenu({ isOpen, onOpenChange }: MenuProps): JSX.Element {
+  const [selectedQuality, setSelectedQuality] = useState(DEFAULT_QUALITY)
 
   return (
     <div className="relative">

@@ -5,77 +5,44 @@ import { useRef, useEffect, useState, useCallback } from "react"
 import { CustomPlayIcon } from "./custom-play-icon"
 import { motion, AnimatePresence } from "framer-motion"
 import { useDrag } from "@use-gesture/react"
-import { 
-  IconPlayerPlay, 
-  IconPlayerPause, 
-  IconMaximize, 
-  IconMinimize, 
-  IconBallFootball, 
-  IconRectangleVertical, 
-  IconStar, 
-  IconArrowsExchange, 
+import {
+  IconPlayerPause,
+  IconMaximize,
+  IconMinimize,
+  IconBallFootball,
+  IconRectangleVertical,
+  IconStar,
+  IconArrowsExchange,
   IconDeviceTv,
   IconMessageCircle,
-  IconChartBar,
   IconX,
   IconCast,
   IconPictureInPicture,
-  IconVideo,
-  IconVolume,
-  IconShare,
-  IconSettings2
 } from "@tabler/icons-react"
 import { LiveChat } from "./live-chat"
 import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, SettingsMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
-
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
 
-interface VideoPlayerProps {
-  src: string
-}
+// Data imports
+import { MATCH_EVENTS, getPlayerImage, type MatchEvent, type EventType } from "@/data/match-events"
 
-// Match event types for soccer
-type EventType = 'goal' | 'yellow-card' | 'red-card' | 'missed-chance' | 'substitution' | 'var'
+// Constants
+import {
+  DEMO_START_POINT,
+  CONTROLS_HIDE_DELAY,
+  LIVE_EDGE_THRESHOLD,
+  HISTORY_THRESHOLD,
+  EVENT_TRIGGER_WINDOW,
+  FANTASY_TOAST_DURATION,
+  MENU_CLOSE_DEBOUNCE,
+  FANTASY_POINTS,
+} from "@/lib/constants"
 
-interface MatchEvent {
-  id: string
-  type: EventType
-  timestamp: number // seconds from start of video
-  minute: string // match minute display
-  team: 'home' | 'away'
-  playerName: string
-  playerNumber: number
-  description: string
-}
+// Types
+import type { VideoPlayerProps, MenuType } from "@/types"
 
-// Demo match events (Synced with User Transcript - Al-Ahli vs Al-Hilal 3-3)
-const MATCH_EVENTS: MatchEvent[] = [
-  // 02:49 - Goal 1 (Hilal) - Transcript says "Hernandez" (Theo Hernandez?). User confirmed no Mitrovic.
-  { id: '1', type: 'goal', timestamp: 169, minute: "13'", team: 'away', playerName: 'ثيو هيرنانديز', playerNumber: 19, description: 'هدف هلالي أول' },
-  
-  // 06:07 - Goal 2 (Hilal) - Malcom
-  { id: '2', type: 'goal', timestamp: 367, minute: "29'", team: 'away', playerName: 'مالكوم', playerNumber: 77, description: 'الهدف الثاني' },
-  
-  // 09:35 - Goal 3 (Hilal) - Malcom (Transcript: "السالت")
-  { id: '3', type: 'goal', timestamp: 575, minute: "40'", team: 'away', playerName: 'مالكوم', playerNumber: 77, description: 'صاروخية - الهدف الثالث' },
-
-  // Artificial Yellow Card for Demo (Ahli) - Need one for testing "Yellow Card" toast
-  // Inserting at a quiet moment ~12:00 (720s) or similar. Let's put it before the comeback.
-  { id: '4', type: 'yellow-card', timestamp: 750, minute: "65'", team: 'home', playerName: 'إيبانيز', playerNumber: 3, description: 'بطاقة صفراء' },
-
-  // 15:12 - Goal 1 (Ahli) - Firas Al-Buraikan
-  { id: '5', type: 'goal', timestamp: 912, minute: "75'", team: 'home', playerName: 'فراس البريكان', playerNumber: 20, description: 'هدف تقليص الفارق' },
-
-  // 16:57 - Goal 2 (Ahli) - Ivan Toney (Transcript: "توني")
-  { id: '6', type: 'goal', timestamp: 1017, minute: "88'", team: 'home', playerName: 'إيفان توني', playerNumber: 17, description: 'رأسية الثاني' },
-
-  // 17:33 - Goal 3 (Ahli) - Demiral (Transcript: "ديميرال")
-  // 1053s
-  { id: '7', type: 'goal', timestamp: 1053, minute: "90+5'", team: 'home', playerName: 'ميريح ديميرال', playerNumber: 28, description: 'الريمونتادا - التعادل' },
-]
-
-function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }) {
+function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }): JSX.Element | null {
   switch (type) {
     case 'goal':
       return <IconBallFootball className={className} />
@@ -132,35 +99,31 @@ function getEventLabel(type: EventType): string {
   }
 }
 
-export function VideoPlayer({ src }: VideoPlayerProps) {
+export function VideoPlayer({ src }: VideoPlayerProps): JSX.Element {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [progress, setProgress] = useState(0) // Live progress
+  const [progress, setProgress] = useState(0)
   const [buffered, setBuffered] = useState(0)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [showControls, setShowControls] = useState(true)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [isSeeking, setIsSeeking] = useState(false)
-  
+
   // Feature Toggles - Chat is independent, overlays share a single active state
   const [isChatOpen, setIsChatOpen] = useState(false)
-  const [activeMenu, setActiveMenu] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared' | 'settings'>('none')
+  const [activeMenu, setActiveMenu] = useState<MenuType>('none')
   const [showReactions, setShowReactions] = useState(false)
 
   // Track seen events to prevent duplicate toasts
   const [seenEvents, setSeenEvents] = useState<Set<string>>(new Set())
 
-  // Simulated Live Logic - Demo starts just before the craziness (e.g. at 14:30 / 870s to see the comeback?)
-  // Or start at beginning. Let's start at 0 for full demo experience or keep 240 as safer start.
-  // User asked to "scan it... so match...". Let's update Start Point to near the action if we want, 
-  // but better to let user scrub. keeping 240s is fine.
-  const DEMO_START_POINT = 240
-  const [liveEdge, setLiveEdge] = useState(DEMO_START_POINT) // The "current" live moment in the video
-  const [isLive, setIsLive] = useState(true) // Are we at the live edge?
+  // Simulated Live Logic - Demo starts at DEMO_START_POINT
+  const [liveEdge, setLiveEdge] = useState(DEMO_START_POINT)
+  const [isLive, setIsLive] = useState(true)
 
   const [selectedEvent, setSelectedEvent] = useState<MatchEvent | null>(null)
   const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -191,7 +154,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
         if (!isSeeking && !selectedEvent) {
           setShowControls(false)
         }
-      }, 3000) // Increased slightly for better UX
+      }, CONTROLS_HIDE_DELAY)
     }
   }, [isSeeking, selectedEvent, isChatOpen, activeMenu])
 
@@ -253,8 +216,8 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
         setLiveEdge(video.currentTime)
       }
 
-      // Check if we are "Live" (within 3 seconds of edge)
-      const isAtLiveEdge = video.currentTime >= liveEdgeRef.current - 3
+      // Check if we are "Live" (within threshold of edge)
+      const isAtLiveEdge = video.currentTime >= liveEdgeRef.current - LIVE_EDGE_THRESHOLD
       setIsLive(isAtLiveEdge)
 
       // Calculate progress relative to liveEdge (0-100%)
@@ -264,17 +227,14 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
       setCurrentTime(video.currentTime)
       
       // Check for events to trigger Fantasy Notification
-      // Use a small window to detect the event (e.g., within 0.5s) to avoid double firing
-      // We only care about HOME team events for this demo (AlAhly)
       const time = video.currentTime
-      const triggeredEvent = MATCH_EVENTS.find(e => 
-        Math.abs(e.timestamp - time) < 0.5 
+      const triggeredEvent = MATCH_EVENTS.find(e =>
+        Math.abs(e.timestamp - time) < EVENT_TRIGGER_WINDOW
       )
 
       if (triggeredEvent && !seenEvents.has(triggeredEvent.id)) {
           // Prevent toasts if we are watching history (not live)
-          // Allow a small buffer (e.g., 5 seconds) to consider it "Live" for notification purposes
-          const isWatchingHistory = Math.abs(video.currentTime - liveEdgeRef.current) > 5;
+          const isWatchingHistory = Math.abs(video.currentTime - liveEdgeRef.current) > HISTORY_THRESHOLD;
           
           if (isWatchingHistory) {
               return; 
@@ -282,18 +242,17 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
 
           // Determine points based on event type
           let points = 0
-          
+
           if (triggeredEvent.type === 'goal') {
-              // Goals are +6 usually
-              points = 6 
+              points = FANTASY_POINTS.goal
           } else if (triggeredEvent.type === 'yellow-card') {
-              points = -1
+              points = FANTASY_POINTS.yellowCard
           } else if (triggeredEvent.type === 'red-card') {
-              points = -3
+              points = FANTASY_POINTS.redCard
           } else if (triggeredEvent.type === 'missed-chance') {
-              points = -2
+              points = FANTASY_POINTS.missedChance
           } else if (triggeredEvent.type === 'substitution') {
-                return // No toast for subs usually
+              return // No toast for substitutions
           }
 
           if (points !== 0) {
@@ -304,18 +263,8 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                 return newSet
              })
 
-             // Determine image based on player name (Mock logic)
-             // Default to shadcn placeholder
-             let playerImage = "https://github.com/shadcn.png"
-             
-             // Local matches from /public/players
-             if (triggeredEvent.playerName.includes("هيرنانديز")) playerImage = "/players/Theo Hernández.png"
-             else if (triggeredEvent.playerName.includes("مالكوم")) playerImage = "/players/Malcom.png"
-             else if (triggeredEvent.playerName.includes("توني")) playerImage = "/players/Ivan Toney.png"
-             else if (triggeredEvent.playerName.includes("ديميرال")) playerImage = "/players/Merih Demiral.png"
-             // Others keep default or external for now
-             else if (triggeredEvent.playerName.includes("بنزيما")) playerImage = "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Karim_Benzema_2022.jpg/800px-Karim_Benzema_2022.jpg"
-             else if (triggeredEvent.playerName.includes("البريكان")) playerImage = "https://img.a.transfermarkt.technology/portrait/big/467773-1669288252.jpg?lm=1"
+             // Get player image from data mapping
+             const playerImage = getPlayerImage(triggeredEvent.playerName)
 
              // Clear existing timeout
              if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current)
@@ -323,16 +272,16 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
              // Show toast locally
              setFantasyToast({
                playerName: triggeredEvent.playerName,
-               points: Math.abs(points), 
-               type: triggeredEvent.type as any,
+               points: Math.abs(points),
+               type: triggeredEvent.type as FantasyToastProps['type'],
                title: triggeredEvent.type === 'goal' ? "لاعبك سجّل هدفًــا!" : undefined,
                playerImage: playerImage
              })
 
-             // Auto hide after 5 seconds
+             // Auto hide after duration
              toastTimeoutRef.current = setTimeout(() => {
                  setFantasyToast(null)
-             }, 5000)
+             }, FANTASY_TOAST_DURATION)
           }
       }
     }
@@ -416,7 +365,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     setCurrentTime(newTime)
     
     // Auto-update isLive
-    setIsLive(newTime >= liveEdge - 3)
+    setIsLive(newTime >= liveEdge - LIVE_EDGE_THRESHOLD)
     
     resetHideTimeout()
     setSelectedEvent(null)
@@ -444,7 +393,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
       if (last) {
         video.currentTime = newTime
         setCurrentTime(newTime)
-        setIsLive(newTime >= liveEdge - 3)
+        setIsLive(newTime >= liveEdge - LIVE_EDGE_THRESHOLD)
         setIsSeeking(false)
         resetHideTimeout()
       }
@@ -484,22 +433,38 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     const container = containerRef.current
     if (!container) return
 
-    if (!document.fullscreenElement) {
-      await container.requestFullscreen()
-    } else {
-      await document.exitFullscreen()
+    try {
+      if (!document.fullscreenElement) {
+        await container.requestFullscreen()
+      } else {
+        await document.exitFullscreen()
+      }
+    } catch (error) {
+      // Fullscreen may not be supported or may be blocked by browser
+      console.warn('Fullscreen toggle failed:', error)
     }
     resetHideTimeout()
   }
 
-  const handleInteraction = () => {
-    resetHideTimeout()
+  const togglePictureInPicture = async () => {
+    const video = videoRef.current
+    if (!video || !document.pictureInPictureEnabled) return
+
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture()
+      } else {
+        await video.requestPictureInPicture()
+      }
+    } catch (error) {
+      // PiP may not be supported or may be blocked
+      console.warn('Picture-in-Picture toggle failed:', error)
+    }
   }
 
   const toggleChat = () => {
     setIsChatOpen(current => !current)
   }
-  // toggleOverlay function removed
 
   return (
     <motion.div
@@ -517,7 +482,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
             setSelectedEvent(null)
             
             // Prevent ghost clicks if a menu just closed
-            if (Date.now() - lastMenuInteractRef.current < 200) return
+            if (Date.now() - lastMenuInteractRef.current < MENU_CLOSE_DEBOUNCE) return
 
             // Priority 1: Close active menus if open
             if (activeMenu !== 'none') {
@@ -546,11 +511,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
             className="absolute inset-0 w-full h-full object-contain bg-black pointer-events-none"
             />
 
-            {/* Feature Overlays NO LONGER NEEDED HERE - they are part of the buttons now */}
-
-
-
-            {/* Center Play/Pause Button - Restored */}
+            {/* Center Play/Pause Button */}
             <AnimatePresence>
             {showControls && (
                 <motion.div
@@ -622,18 +583,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             <button className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors" aria-label="Cast">
                                 <IconCast className="w-6 h-6" />
                             </button>
-                            <button 
-                                onClick={() => {
-                                    const video = videoRef.current
-                                    if (video && document.pictureInPictureEnabled) {
-                                        if (document.pictureInPictureElement) {
-                                            document.exitPictureInPicture()
-                                        } else {
-                                            video.requestPictureInPicture()
-                                        }
-                                    }
-                                }}
-                                className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors" 
+                            <button
+                                onClick={togglePictureInPicture}
+                                className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors"
                                 aria-label="Picture in Picture"
                             >
                                 <IconPictureInPicture className="w-6 h-6" />

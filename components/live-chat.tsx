@@ -1,133 +1,33 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import { motion, AnimatePresence, PanInfo } from "framer-motion"
-import { IconSend, IconMoodPlus, IconMessageCircle, IconX, IconDotsVertical, IconChevronDown } from "@tabler/icons-react"
+import { motion, AnimatePresence, type PanInfo } from "framer-motion"
+import { IconSend, IconMoodPlus, IconX, IconChevronDown } from "@tabler/icons-react"
 
-interface ChatMessage {
-  id: string
-  username: string
-  message: string
-  timestamp: number
-  badge?: 'mod'
-  team?: 'home' | 'away'
-  avatar?: string
-}
+// Shared utilities
+import { getInitials, getAvatarColor } from "@/lib/avatar-utils"
+import {
+  REACTIONS,
+  MAX_CHAT_MESSAGES,
+  DEMO_MESSAGE_INTERVAL,
+  INITIAL_MESSAGE_COUNT,
+  POLL_SHOW_DELAY,
+} from "@/lib/constants"
 
-interface PollOption {
-  id: string
+// Data imports
+import { DEMO_MESSAGES } from "@/data/demo-messages"
+import { DEMO_POLL, type Poll } from "@/data/poll-data"
+
+// Types
+import type { ChatMessage, LiveChatProps, FloatingEmoji } from "@/types"
+
+interface BadgeStyle {
+  bg: string
   text: string
-  votes: number
-  percentage: number
+  label: string
 }
 
-interface Poll {
-  id: string
-  question: string
-  options: PollOption[]
-  timeLeft: number // seconds
-  isActive: boolean
-  userVotedOptionId?: string
-}
-
-interface LiveChatProps {
-  isOpen: boolean
-  onClose: () => void
-}
-
-// Demo soccer-related chat messages
-const DEMO_MESSAGES: Omit<ChatMessage, 'id' | 'timestamp'>[] = [
-  { username: "نواف_الجمهور", message: "يا ساتر على البداية!! 🔥", team: 'home' },
-  { username: "راشد", message: "الروح القتالية للاهلي غير اليوم 💚", team: 'home' },
-  { username: "عمر", message: "الزعيم دائما يمرض ولا يموت 💙", team: 'away' },
-  { username: "بندر", message: "مباراة مجنونة بكل المقاييس!", team: 'home' },
-  { username: "سلطان", message: "التعادل عادل للفريقين صراحة", team: 'away' },
-  { username: "يوسف", message: "توهنا في نص الملعب يا عالم", team: 'home' },
-  { username: "وليد", message: "3-3! مين كان يتوقع؟ 😱", team: 'away' },
-  { username: "مشعل", message: "افضل كلاسيكو شفته من سنين", team: 'home' },
-  { username: "تركي", message: "ضغط كبير في الدقائق الاخيرة", team: 'away' },
-  { username: "ناصر", message: "شكرا للفريقين على الامتاع 🙌", team: 'home' },
-  { username: "فيصل_S1", message: "يا جماعة ايش اللي قاعد يصير؟ هبال!!", team: 'away' },
-  { username: "ابو_سعود", message: "الحكم ناوي على ايش؟", team: 'home' },
-  { username: "خالد_الاهلاوي", message: "💚💚💚💚💚💚💚", team: 'home' },
-  { username: "صالح_Hilal", message: "ما قصرتوا يا وحوش 💙💪", team: 'away' },
-  { username: "عبدالرحمن", message: "الدفاع شوارع اليوم عند الاثنين", team: 'away' },
-  { username: "محمد_33", message: "هدف عالمي وربي!", team: 'home' },
-  { username: "فهد_90", message: "باقي وقت.. نقدر نجيب الرابع!", team: 'away' },
-  { username: "عزوز", message: "وش ذا الانقاذ يا بطل!!", team: 'home' },
-  { username: "سلمان", message: "الله على المتعة يا دورينا", team: 'home' },
-  { username: "ماجد", message: "تمريرة من كوكب اخر ✨", team: 'away' },
-  { username: "أحمد_التايغر", message: "وين الفار؟ ضربة جزاء واضحة!!", team: 'home' },
-  { username: "بدر", message: "مباراة للتاريخ والله", team: 'away' },
-  { username: "نايف", message: "يا رباااااااه!!", team: 'home' },
-  { username: "سعد", message: "الوسط ضايع تماماً", team: 'away' },
-  { username: "ثامر", message: "تغييرات المدرب ممتازة", team: 'home' },
-  { username: "ريان", message: "يا سلام على التكتيك", team: 'away' },
-  { username: "حاتم", message: "تعبنا من الاعصاب هذي 😂", team: 'home' },
-  { username: "باسم", message: "الهلال راجع بقوة", team: 'away' },
-  { username: "رائد", message: "جمهور الاهلي هو الرقم 1", team: 'home' },
-  { username: "زياد", message: "اللي ما شاف المباراة فاته نص عمره", team: 'away' },
-  { username: "عدنان", message: "المعلق اليوم حريقة 🔥", team: 'home' },
-  { username: "هاني", message: "نبي الرابع يا شباب!", team: 'away' },
-  { username: "هشام", message: "استحواذ بدون خطورة!", team: 'home' },
-  { username: "قاسم", message: "ركنية اخيرة.. الله يستر", team: 'away' },
-  { username: "ايمن", message: "مباراة الموسم بلا منازع", team: 'home' },
-  { username: "وائل", message: "ياخي ايش القوة هذي!", team: 'away' },
-  { username: "سامي", message: "الاهلي ملك العودة", team: 'home' },
-  { username: "فؤاد", message: "الدوري ولع يا اخوان 🔥🔥🔥", team: 'away' },
-  { username: "مروان", message: "برافو شباب.. اداء مشرف", team: 'home' },
-  { username: "مصعب", message: "3-3 نتيجة عادلة جداً", team: 'away' },
-]
-
-const REACTIONS = ["⚽", "🔥", "👏", "😱", "❤️", "🎉"]
-
-const AVATAR_COLORS = [
-  { name: 'Green', text: 'text-[#00bc6d]', bg: 'bg-[#00bc6d]/25' },
-  { name: 'Fuchsia', text: 'text-[#ff00b5]', bg: 'bg-[#ff00b5]/25' },
-  { name: 'Yellow', text: 'text-[#ffba00]', bg: 'bg-[#ffba00]/25' },
-  { name: 'Maron', text: 'text-[#ffb79d]', bg: 'bg-[#ffb79d]/25' },
-  { name: 'Violet', text: 'text-[#a700ff]', bg: 'bg-[#a700ff]/25' },
-  { name: 'Sea', text: 'text-[#82dbe6]', bg: 'bg-[#82dbe6]/25' },
-  { name: 'Blue', text: 'text-[#0068ff]', bg: 'bg-[#0068ff]/25' },
-  { name: 'Taupe', text: 'text-[#e6d1ad]', bg: 'bg-[#e6d1ad]/25' },
-]
-
-const DEMO_POLL: Poll = {
-  id: 'poll-1',
-  question: "من سيفوز في المباراة؟",
-  options: [
-    { id: '1', text: "الأهلي", votes: 450, percentage: 45 },
-    { id: '2', text: "الهلال", votes: 350, percentage: 35 },
-    { id: '3', text: "تعادل", votes: 200, percentage: 20 },
-  ],
-  timeLeft: 120,
-  isActive: true
-}
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/[\s_-]+/) // Split by space, underscore, or hyphen
-  if (parts.length === 0) return ""
-  
-  // Check if Arabic (simple check for now, can be improved)
-  const isArabic = /[\u0600-\u06FF]/.test(name)
-  
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-  
-  return (parts[0][0] + parts[1][0]).toUpperCase()
-}
-
-function getAvatarColor(name: string) {
-  let hash = 0
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  const index = Math.abs(hash) % AVATAR_COLORS.length
-  return AVATAR_COLORS[index]
-}
-
-function getBadgeStyle(badge?: string): { bg: string; text: string; label: string } {
+function getBadgeStyle(badge?: string): BadgeStyle {
   switch (badge) {
     case 'mod':
       return { bg: 'bg-[#06FF76]', text: 'text-black', label: 'MOD' }
@@ -138,13 +38,11 @@ function getBadgeStyle(badge?: string): { bg: string; text: string; label: strin
 
 
 
-export function LiveChat({ isOpen, onClose }: LiveChatProps) {
-
-
+export function LiveChat({ isOpen, onClose }: LiveChatProps): JSX.Element {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [inputValue, setInputValue] = useState("")
   const [showReactions, setShowReactions] = useState(false)
-  const [floatingEmojis, setFloatingEmojis] = useState<{ id: string; emoji: string; x: number }[]>([])
+  const [floatingEmojis, setFloatingEmojis] = useState<FloatingEmoji[]>([])
   const [currentPoll, setCurrentPoll] = useState<Poll | null>(null)
   const [isPollExpanded, setIsPollExpanded] = useState(false)
   const chatRef = useRef<HTMLDivElement>(null)
@@ -152,10 +50,9 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
 
   // Initialize demo poll
   useEffect(() => {
-    // Show poll after 2 seconds
     const timer = setTimeout(() => {
         setCurrentPoll(DEMO_POLL)
-    }, 2000)
+    }, POLL_SHOW_DELAY)
     return () => clearTimeout(timer)
   }, [])
 
@@ -172,7 +69,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
     return () => clearInterval(interval)
   }, [currentPoll?.isActive])
 
-  const handleVote = (optionId: string) => {
+  const handleVote = (optionId: string): void => {
     if (!currentPoll || currentPoll.userVotedOptionId) return
     
     setCurrentPoll(prev => {
@@ -200,7 +97,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
   }
 
   // Handle swipe to close
-  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo): void => {
     if (info.offset.x > 100) {
       onClose()
     }
@@ -216,16 +113,17 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
         id: `${Date.now()}-${Math.random()}`,
         timestamp: Date.now(),
       }
-      setMessages(prev => [...prev.slice(-50), newMessage])
+      setMessages(prev => [...prev.slice(-MAX_CHAT_MESSAGES), newMessage])
       messageIndexRef.current++
     }
 
     // Initial batch
-    for (let i = 0; i < 5; i++) {
-        addMessage() 
+    for (let i = 0; i < INITIAL_MESSAGE_COUNT; i++) {
+        addMessage()
     }
 
-    const interval = setInterval(addMessage, 1500 + Math.random() * 1500)
+    const intervalTime = DEMO_MESSAGE_INTERVAL.min + Math.random() * (DEMO_MESSAGE_INTERVAL.max - DEMO_MESSAGE_INTERVAL.min)
+    const interval = setInterval(addMessage, intervalTime)
     return () => clearInterval(interval)
   }, [isOpen])
 
@@ -235,7 +133,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
     }
   }, [messages])
 
-  const handleSendMessage = () => {
+  const handleSendMessage = (): void => {
     if (!inputValue.trim()) return
     const newMessage: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -244,18 +142,17 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
       timestamp: Date.now(),
       team: 'home',
     }
-    setMessages(prev => [...prev.slice(-50), newMessage])
+    setMessages(prev => [...prev.slice(-MAX_CHAT_MESSAGES), newMessage])
     setInputValue("")
   }
 
-  const handleReaction = (emoji: string) => {
+  const handleReaction = (emoji: string): void => {
     const id = `${Date.now()}-${Math.random()}`
     const x = 20 + Math.random() * 60
     setFloatingEmojis(prev => [...prev, { id, emoji, x }])
     setTimeout(() => {
       setFloatingEmojis(prev => prev.filter(e => e.id !== id))
     }, 2500)
-    // setShowReactions(false) // Keep open for spamming
   }
 
   return (
