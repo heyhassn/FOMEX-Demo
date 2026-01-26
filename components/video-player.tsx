@@ -1,31 +1,30 @@
 "use client"
 
-import React from "react"
 import { useRef, useEffect, useState, useCallback } from "react"
-import { CustomPlayIcon } from "./custom-play-icon"
 import { motion, AnimatePresence } from "framer-motion"
 import { useDrag } from "@use-gesture/react"
 import {
   IconPlayerPause,
   IconMaximize,
   IconMinimize,
-  IconBallFootball,
-  IconRectangleVertical,
-  IconStar,
-  IconArrowsExchange,
-  IconDeviceTv,
   IconMessageCircle,
   IconX,
   IconCast,
   IconPictureInPicture,
 } from "@tabler/icons-react"
+
+// Components
+import { CustomPlayIcon } from "./custom-play-icon"
 import { LiveChat } from "./live-chat"
-import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, SettingsMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
+import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, SettingsMenu } from "./menus"
+import { FantasyToastContent, type FantasyToastProps } from "./toasts"
 import { AlAhlyLogo } from "./alahly"
 import { AlHilalLogo } from "./alhilal"
+import { EventIcon } from "./video-player/event-icon"
+import { getEventLabel } from "./video-player/event-utils"
 
 // Data imports
-import { MATCH_EVENTS, getPlayerImage, type MatchEvent, type EventType } from "@/data/match-events"
+import { MATCH_EVENTS, getPlayerImage, type MatchEvent } from "@/data/match-events"
 
 // Constants
 import {
@@ -41,63 +40,6 @@ import {
 
 // Types
 import type { VideoPlayerProps, MenuType } from "@/types"
-
-function EventIcon({ type, className, filled = false }: { type: EventType; className?: string; filled?: boolean }): JSX.Element | null {
-  switch (type) {
-    case 'goal':
-      return <IconBallFootball className={className} />
-    case 'yellow-card':
-      return <IconRectangleVertical className={className} style={{ color: '#FACC15', fill: filled ? '#FACC15' : 'none' }} />
-    case 'red-card':
-      return <IconRectangleVertical className={className} style={{ color: '#EF4444', fill: filled ? '#EF4444' : 'none' }} />
-    case 'missed-chance':
-      return <IconStar className={className} style={{ fill: filled ? 'currentColor' : 'none' }} />
-    case 'substitution':
-      return <IconArrowsExchange className={className} />
-    case 'var':
-      return <IconDeviceTv className={className} />
-    default:
-      return null
-  }
-}
-
-function getEventColor(type: EventType): string {
-  switch (type) {
-    case 'goal':
-      return 'bg-white text-black'
-    case 'yellow-card':
-      return 'bg-yellow-400 text-black'
-    case 'red-card':
-      return 'bg-red-500 text-white'
-    case 'missed-chance':
-      return 'bg-neutral-400 text-black'
-    case 'substitution':
-      return 'bg-green-500 text-white'
-    case 'var':
-      return 'bg-blue-500 text-white'
-    default:
-      return 'bg-white text-black'
-  }
-}
-
-function getEventLabel(type: EventType): string {
-  switch (type) {
-    case 'goal':
-      return 'هدف'
-    case 'yellow-card':
-      return 'بطاقة صفراء'
-    case 'red-card':
-      return 'بطاقة حمراء'
-    case 'missed-chance':
-      return 'فرصة'
-    case 'substitution':
-      return 'تبديل'
-    case 'var':
-      return 'تقنية الفيديو'
-    default:
-      return ''
-  }
-}
 
 export function VideoPlayer({ src }: VideoPlayerProps): JSX.Element {
   const videoRef = useRef<HTMLVideoElement>(null)
