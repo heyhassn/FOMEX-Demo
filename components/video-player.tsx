@@ -794,7 +794,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     </div>
 
                     {/* Controls Row - New Layout via Flex */}
-                    <div className="flex items-center justify-between pointer-events-auto">
+                    <div className="flex items-center justify-between pointer-events-auto relative z-50">
                         
                         {/* Left: Play/Pause, Live Indicator/Button */}
                         <div className="flex items-center gap-2">
@@ -930,7 +930,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="absolute bottom-36 right-6 z-40"
+                        className="absolute bottom-40 right-6 z-40"
                     >
                         <FantasyToastContent {...fantasyToast} />
                     </motion.div>

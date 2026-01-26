@@ -94,7 +94,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
     <div className="relative">
       <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container 
-              className={`z-50 overflow-hidden transition-colors ${
+              className={`z-[100] overflow-hidden transition-colors ${
                 isOpen 
                   ? 'bg-[#1a1a1a] border border-white/10' 
                   : 'bg-transparent'
@@ -199,7 +199,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
     <div className="relative">
       <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container
-            className={`z-50 overflow-hidden transition-colors ${
+            className={`z-[100] overflow-hidden transition-colors ${
                 isOpen
                   ? 'bg-[#191e1c] border border-white/10'
                   : 'bg-transparent'
@@ -237,7 +237,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
 
                     {/* Away Team (Hilal) - Left in RTL, logo on far left */}
                     <div className="flex-1 flex items-center">
-                      <div className="flex-1 h-[40px] bg-black flex items-center justify-end px-3">
+                      <div className="flex-1 h-[40px] bg-black flex items-center justify-start px-3">
                         <span className="text-white text-[14px] font-black">{TEAM_COLORS.away.name}</span>
                       </div>
                       <div className="w-[40px] h-[40px] bg-[#06ff76] flex items-center justify-center shrink-0">
@@ -310,7 +310,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
     <div className="relative">
       <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container 
-               className={`z-50 overflow-hidden transition-colors ${
+               className={`z-[100] overflow-hidden transition-colors ${
                 isOpen 
                   ? 'bg-[#1a1a1a] border border-white/10' 
                   : 'bg-transparent'
@@ -723,7 +723,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
     <div className="relative">
       <Menu.Root direction="top" anchor="end" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container
-               className={`z-50 overflow-hidden transition-colors ${
+               className={`z-[100] overflow-hidden transition-colors ${
                 isOpen
                   ? 'bg-[#1a1a1a] border border-white/10'
                   : 'bg-transparent'
@@ -886,7 +886,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
     <div className="relative">
       <Menu.Root direction="bottom" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container
-              className={`z-50 overflow-hidden transition-colors ${
+              className={`z-[100] overflow-hidden transition-colors ${
                 isOpen
                   ? 'bg-[#1a1a1a] border border-white/10'
                   : 'bg-transparent'
