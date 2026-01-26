@@ -83,7 +83,7 @@ const MENU_HEIGHTS = {
   stats: 440,
   audio: 290,
   shared: 338,
-  settings: 220,
+  settings: 280,
 }
 
 // --- Camera Menu ---
@@ -97,7 +97,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               className={`z-50 overflow-hidden transition-colors ${
                 isOpen 
                   ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
-                  : 'bg-transparent hover:bg-white/10'
+                  : 'bg-transparent'
               }`}
               menuRadius={24}
               buttonRadius={24}
@@ -145,7 +145,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                            <img 
                              src={camera.image} 
                              alt={camera.name}
-                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                             className="w-full h-full object-cover transition-transform duration-700"
                            />
                            <div className="absolute inset-0 bg-black/20" />
                         </div>
@@ -202,7 +202,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
             className={`z-50 overflow-hidden transition-colors ${
                 isOpen
                   ? 'bg-[#191e1c] border border-white/10 shadow-2xl'
-                  : 'bg-transparent hover:bg-white/10'
+                  : 'bg-transparent'
               }`}
                menuRadius={16}
                buttonRadius={24}
@@ -313,7 +313,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                className={`z-50 overflow-hidden transition-colors ${
                 isOpen 
                   ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
-                  : 'bg-transparent hover:bg-white/10'
+                  : 'bg-transparent'
               }`}
                menuRadius={24}
                buttonRadius={24}
@@ -349,7 +349,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                       <Menu.SubMenu id="commentators">
                           <Menu.SubMenuTrigger className="w-full">
                             {(isActive) => (
-                                <div className="w-full flex items-center justify-between p-4 rounded-md transition-all bg-[rgba(128,128,128,0.1)] hover:bg-[rgba(128,128,128,0.2)] cursor-pointer">
+                                <div className="w-full flex items-center justify-between p-4 rounded-md transition-all bg-[rgba(128,128,128,0.1)] cursor-pointer">
                                   <div className="flex items-center gap-3">
                                      <div className="flex flex-col items-start gap-1">
                                         <span className="text-xs font-bold text-white">{COMMENTATORS.find(c => c.id === activeCommentator)?.name}</span>
@@ -371,13 +371,13 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                                       className="w-full flex items-center justify-between px-4 py-3 cursor-pointer outline-none"
                                     >
                                       <div className="flex items-center gap-3">
-                                        <span className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
+                                        <span className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-[#666666]'}`}>
                                           {commentator.name}
                                         </span>
                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
                                           isSelected
                                             ? 'bg-white text-black border-white'
-                                            : 'bg-transparent text-[#666666] border-white/20 group-hover:border-white/40'
+                                            : 'bg-transparent text-[#666666] border-white/20'
                                         }`}>
                                           {commentator.lang}
                                         </span>
@@ -619,7 +619,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                 <h2 className="text-base font-bold text-white">مشاركة</h2>
                 <button
                   onClick={onClose}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-full transition-colors"
                 >
                   <IconX className="w-5 h-5 text-[#999999]" />
                 </button>
@@ -633,7 +633,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                       key={option.id}
                       className="flex flex-col items-center gap-2 group"
                     >
-                      <div className={`w-12 h-12 rounded-full ${option.color} flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95 shadow-lg`}>
+                      <div className={`w-12 h-12 rounded-full ${option.color} flex items-center justify-center transition-transform group-active:scale-95 shadow-lg`}>
                         <option.icon className={`w-5 h-5 ${option.iconColor}`} />
                       </div>
                       <span className="text-[11px] text-[#999999] font-medium">{option.label}</span>
@@ -657,7 +657,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                     className={`px-4 py-2 rounded-lg font-bold text-xs transition-all active:scale-95 ${
                       copied
                         ? "bg-emerald-500 text-white"
-                        : "bg-white text-black hover:bg-white/90"
+                        : "bg-white text-black"
                     }`}
                   >
                     {copied ? "تم!" : "نسخ"}
@@ -726,7 +726,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                className={`z-50 overflow-hidden transition-colors ${
                 isOpen
                   ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl'
-                  : 'bg-transparent hover:bg-white/10'
+                  : 'bg-transparent'
               }`}
                menuRadius={24}
                buttonRadius={24}
@@ -871,32 +871,34 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
 
 // --- Settings Menu ---
 const QUALITY_OPTIONS = [
-  { id: 'max', label: 'قصوى' },
-  { id: 'high', label: 'عالية' },
-  { id: 'medium', label: 'متوسطة' },
-  { id: 'low', label: 'منخفضة' },
-  { id: 'weak', label: 'ضعيفة' },
+  { id: 'max', label: 'قصـوى' },
+  { id: 'high', label: 'عاليـة' },
+  { id: 'medium', label: 'متوسطـة' },
+  { id: 'low', label: 'منخفضـة' },
+  { id: 'weak', label: 'ضعيفـة' },
   { id: 'auto', label: 'تلقائـي' },
 ]
 
 export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [selectedQuality, setSelectedQuality] = useState('high')
+  const [selectedQuality, setSelectedQuality] = useState('auto')
 
   return (
     <div className="relative">
       <Menu.Root direction="bottom" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
-        <Menu.Container 
+        <Menu.Container
               className={`z-50 overflow-hidden transition-colors ${
-                isOpen 
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
-                  : 'bg-transparent hover:bg-white/10'
+                isOpen
+                  ? 'backdrop-blur-[13.5px] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.4),0px_0px_1.5px_0px_rgba(0,0,0,0.3),0px_7px_22px_0px_rgba(0,0,0,0.25)]'
+                  : 'bg-transparent'
               }`}
-              menuRadius={24}
+              menuRadius={18}
               buttonRadius={24}
               buttonSize={{ width: 44, height: 44 }}
-              style={{ 
+              menuWidth={200}
+              style={{
                 marginTop: isOpen ? '16px' : '0',
-                transition: "margin-top 0.3s ease"
+                transition: "margin-top 0.3s ease",
+                background: isOpen ? 'linear-gradient(180deg, rgba(48, 48, 48, 0.5) 0%, rgba(36, 36, 36, 0.5) 100%), linear-gradient(90deg, rgba(2, 2, 2, 0.8) 0%, rgba(2, 2, 2, 0.8) 100%)' : undefined
               }}
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 44 }}>
@@ -905,31 +907,33 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                     <IconSettings className="w-6 h-6" />
                 </div>
               </Menu.Trigger>
-              
+
               {isOpen && (
               <Menu.Content className="p-0">
-                <div dir="rtl">
-
-
-
-                  <div className="px-3 py-2 space-y-0.5">
-                    {QUALITY_OPTIONS.map((option) => {
-                       const isSelected = selectedQuality === option.id
-                       return (
-                        <Menu.Item
-                          key={option.id}
-                          onSelect={() => setSelectedQuality(option.id)}
-                          closeOnSelect={false}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded-md transition-all hover:bg-white/5 cursor-pointer outline-none"
-                        >
-                          <span className={`text-[13px] font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
-                            {option.label}
-                          </span>
-                          {isSelected && <IconCheck className="w-4 h-4 text-white" />}
-                        </Menu.Item>
-                       )
-                    })}
-                  </div>
+                <div dir="rtl" className="p-2 flex flex-col gap-[2px]">
+                   {QUALITY_OPTIONS.map((option) => {
+                      const isSelected = selectedQuality === option.id
+                      return (
+                       <Menu.Item
+                         key={option.id}
+                         onSelect={() => setSelectedQuality(option.id)}
+                         closeOnSelect={false}
+                         className="w-full flex items-center justify-between px-3 rounded-[15px] cursor-pointer outline-none transition-all"
+                         style={{ height: 42 }}
+                       >
+                         {/* Text on Right (start in RTL) */}
+                         <div className="flex items-center gap-2">
+                           <span className={`text-[13px] font-bold tracking-[-0.1px] ${isSelected ? 'text-white' : 'text-[#bfbfbf]'}`}>
+                             {option.label}
+                           </span>
+                         </div>
+                         {/* Check icon on Left (end in RTL) */}
+                         {isSelected && (
+                           <IconCheck className="w-5 h-5 text-white" />
+                         )}
+                       </Menu.Item>
+                      )
+                   })}
                 </div>
               </Menu.Content>
               )}
