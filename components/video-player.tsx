@@ -23,7 +23,7 @@ import {
   IconVideo,
   IconVolume,
   IconShare,
-  IconSettings
+  IconSettings2
 } from "@tabler/icons-react"
 import { LiveChat } from "./live-chat"
 import { CameraMenu, StatsMenu, AudioMenu, SharedMenu, SettingsMenu, FantasyToastContent, type FantasyToastProps } from "./video-overlays"
@@ -622,10 +622,10 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     >
                         {/* Left: Exit + Actions */}
                         <div className="flex items-center gap-[2px] text-white">
-                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" aria-label="Close">
+                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors" aria-label="Close">
                                 <IconX className="w-6 h-6" />
                             </button>
-                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" aria-label="Cast">
+                            <button className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors" aria-label="Cast">
                                 <IconCast className="w-6 h-6" />
                             </button>
                             <button 
@@ -639,7 +639,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                         }
                                     }
                                 }}
-                                className="p-3 min-w-11 min-h-11 flex items-center justify-center hover:bg-white/10 rounded-full transition-colors" 
+                                className="p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-colors" 
                                 aria-label="Picture in Picture"
                             >
                                 <IconPictureInPicture className="w-6 h-6" />
@@ -797,7 +797,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                     <div className="flex items-center justify-between pointer-events-auto">
                         
                         {/* Left: Play/Pause, Live Indicator/Button */}
-                        <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
                             <button onClick={togglePlay} className="hover:text-gray-300 text-white transition-colors w-7 h-7 flex items-center justify-center">
                                 <AnimatePresence mode="popLayout" initial={false}>
                                     <motion.div
@@ -819,7 +819,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             
                             {/* Smart Live Indicator - Shows status when live, becomes button when behind */}
                             {isLive ? (
-                                <div className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[8px] bg-[rgba(239,70,50,0.12)] backdrop-blur-[10px] rounded-full select-none transition-all">
+                                <div className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[12px] bg-[rgba(239,70,50,0.12)] backdrop-blur-[10px] rounded-full select-none transition-all">
                                     <span className="text-[#f7f8f8] text-[14px] font-medium leading-none pt-1 tracking-[-0.18px]">مباشــر</span>
                                     <div className="w-[24px] h-[24px] flex items-center justify-center">
                                         <div className="w-[8px] h-[8px] bg-[#ef4632] rounded-full" />
@@ -828,7 +828,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             ) : (
                                 <button
                                     onClick={jumpToLive}
-                                    className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[8px] bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] backdrop-blur-[10px] rounded-full transition-all select-none group"
+                                    className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[12px] bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] backdrop-blur-[10px] rounded-full transition-all select-none group"
                                 >
                                     <span className="text-[#f7f8f8] text-[14px] font-medium leading-none pt-1 tracking-[-0.18px]">العودة إلى المباشــر</span>
                                     <div className="w-[24px] h-[24px] flex items-center justify-center">
@@ -836,35 +836,9 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                     </div>
                                 </button>
                             )}
-                        </div>
-
-
-                        {/* Right: Feature Toggles + Fullscreen */}
-                        <div className="flex items-center gap-3">
-
-
-                            {/* Feature Icons */}
-                            <button 
-                                onClick={toggleChat}
-                                className={`p-3 min-w-11 min-h-11 flex items-center justify-center rounded-full transition-all border border-white/5 ${isChatOpen ? 'bg-white text-black' : 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20'}`}
-                                aria-label="Chat"
-                            >
-                                <IconMessageCircle className="w-5 h-5" />
-                            </button>
-
-                            <div className={`flex items-center gap-[2px] rounded-full px-1 py-1 transition-all duration-300 ${activeMenu === 'none' ? 'bg-white/10 backdrop-blur-md border border-white/5' : 'bg-transparent border-transparent'}`}>
-                                
-                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'stats' ? 'opacity-0 pointer-events-none' : ''}`}>
-                                   <StatsMenu isOpen={activeMenu === 'stats'} onOpenChange={(open) => {
-                                      if (open) setActiveMenu('stats')
-                                      else {
-                                          setActiveMenu('none')
-                                          lastMenuInteractRef.current = Date.now()
-                                      }
-                                   }} />
-                                </div>
-
-                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'cameras' ? 'opacity-0 pointer-events-none' : ''}`}>
+                            {/* Group 2: Viewing Options (Wrapped in Pill) */}
+                            <div className="flex items-center bg-white/10 backdrop-blur-md rounded-full p-[2px]">
+                                <div>
                                     <CameraMenu isOpen={activeMenu === 'cameras'} onOpenChange={(open) => {
                                         if (open) setActiveMenu('cameras')
                                         else {
@@ -874,7 +848,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                     }} />
                                 </div>
 
-                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'audio' ? 'opacity-0 pointer-events-none' : ''}`}>
+                                <div>
                                     <AudioMenu isOpen={activeMenu === 'audio'} onOpenChange={(open) => {
                                         if (open) setActiveMenu('audio')
                                         else {
@@ -883,8 +857,25 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                         }
                                     }} /> 
                                 </div>
-                                
-                                <div className={`transition-opacity duration-300 ${activeMenu !== 'none' && activeMenu !== 'shared' ? 'opacity-0 pointer-events-none' : ''}`}>
+                            </div>
+                        </div>
+
+
+                        {/* Right: Feature Toggles + Fullscreen */}
+                        <div className="flex items-center gap-2">
+                            {/* Group 1: Features (Stats, Shared, Chat) wrapped in Pill */}
+                            <div className="flex items-center bg-white/10 backdrop-blur-md rounded-full p-[2px]">
+                                <div>
+                                   <StatsMenu isOpen={activeMenu === 'stats'} onOpenChange={(open) => {
+                                      if (open) setActiveMenu('stats')
+                                      else {
+                                          setActiveMenu('none')
+                                          lastMenuInteractRef.current = Date.now()
+                                      }
+                                   }} />
+                                </div>
+
+                                <div>
                                     <SharedMenu isOpen={activeMenu === 'shared'} onOpenChange={(open) => {
                                         if (open) setActiveMenu('shared')
                                         else {
@@ -894,26 +885,36 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                     }} /> 
                                 </div>
 
+                                <button 
+                                    onClick={toggleChat}
+                                    className={`w-11 h-11 flex items-center justify-center rounded-full transition-all ${isChatOpen ? 'bg-white text-black' : 'text-white'}`}
+                                    aria-label="Chat"
+                                >
+                                    <IconMessageCircle className="w-5 h-5" />
+                                </button>
                             </div>
 
-                            <button onClick={toggleFullscreen} className="p-3 min-w-11 min-h-11 flex items-center justify-center text-white hover:scale-110 transition-transform">
-                                <AnimatePresence mode="popLayout" initial={false}>
-                                    <motion.div
-                                        key={isFullscreen ? "minimize" : "maximize"}
-                                        initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
-                                        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                                        exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
-                                        transition={{
-                                            type: "spring",
-                                            duration: 0.3,
-                                            bounce: 0,
-                                        }}
-                                        className="flex items-center justify-center"
-                                    >
-                                        {isFullscreen ? <IconMinimize className="w-6 h-6" /> : <IconMaximize className="w-6 h-6" />}
-                                    </motion.div>
-                                </AnimatePresence>
-                            </button>
+                            {/* Group 2: Player Display (Fullscreen) wrapped in Pill */}
+                            <div className="flex items-center bg-white/10 backdrop-blur-md rounded-full p-[2px]">
+                                <button onClick={toggleFullscreen} className="w-11 h-11 flex items-center justify-center text-white transition-transform">
+                                    <AnimatePresence mode="popLayout" initial={false}>
+                                        <motion.div
+                                            key={isFullscreen ? "minimize" : "maximize"}
+                                            initial={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                                            exit={{ opacity: 0, scale: 0.25, filter: "blur(4px)" }}
+                                            transition={{
+                                                type: "spring",
+                                                duration: 0.3,
+                                                bounce: 0,
+                                            }}
+                                            className="flex items-center justify-center"
+                                        >
+                                            {isFullscreen ? <IconMinimize className="w-5 h-5" /> : <IconMaximize className="w-5 h-5" />}
+                                        </motion.div>
+                                    </AnimatePresence>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -25,7 +25,7 @@ import {
   IconChartBar,
   IconShare,
   IconChevronLeft,
-  IconSettings,
+  IconSettings2,
   IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
 import { Menu } from "bloom-menu" // Move import up
@@ -96,7 +96,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
         <Menu.Container 
               className={`z-50 overflow-hidden transition-colors ${
                 isOpen 
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  ? 'bg-[#1a1a1a] border border-white/10' 
                   : 'bg-transparent'
               }`}
               menuRadius={24}
@@ -110,7 +110,7 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.camera : 44 }}>
               <Menu.Trigger>
-                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                <div className={`flex items-center justify-center w-11 h-11 text-white cursor-pointer transition-opacity duration-300 ${isOpen ? 'opacity-0 pointer-events-none' : ''}`}>
                     <IconVideo className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
@@ -201,7 +201,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
         <Menu.Container
             className={`z-50 overflow-hidden transition-colors ${
                 isOpen
-                  ? 'bg-[#191e1c] border border-white/10 shadow-2xl'
+                  ? 'bg-[#191e1c] border border-white/10'
                   : 'bg-transparent'
               }`}
                menuRadius={16}
@@ -215,7 +215,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.stats : 44 }}>
               <Menu.Trigger>
-                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                <div className={`flex items-center justify-center w-11 h-11 text-white cursor-pointer transition-opacity duration-300 ${isOpen ? 'opacity-0 pointer-events-none' : ''}`}>
                     <IconChartBar className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
@@ -312,7 +312,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
         <Menu.Container 
                className={`z-50 overflow-hidden transition-colors ${
                 isOpen 
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                  ? 'bg-[#1a1a1a] border border-white/10' 
                   : 'bg-transparent'
               }`}
                menuRadius={24}
@@ -326,7 +326,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.audio : 44 }}>
               <Menu.Trigger>
-                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                <div className={`flex items-center justify-center w-11 h-11 text-white cursor-pointer transition-opacity duration-300 ${isOpen ? 'opacity-0 pointer-events-none' : ''}`}>
                     <IconMicrophone className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
@@ -359,7 +359,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                                 </div>
                             )}
                           </Menu.SubMenuTrigger>
-                          <Menu.SubMenuContent className="absolute inset-0 bg-[#242424] backdrop-blur-xl z-[200] flex flex-col rounded-xl overflow-hidden justify-center box-border" dir="rtl">
+                          <Menu.SubMenuContent className="absolute inset-0 bg-[#242424] z-[200] flex flex-col rounded-xl overflow-hidden justify-center box-border" dir="rtl">
                              <div className="space-y-0">
                                 {COMMENTATORS.map(commentator => {
                                   const isSelected = activeCommentator === commentator.id
@@ -469,7 +469,7 @@ export function FantasyToastContent({
   const displayTitle = title === "لاعبك سجّل هدفًــا!" && type !== 'goal' ? config.defaultTitle : title
 
   return (
-    <div className="w-[340px] flex flex-col shadow-2xl overflow-hidden font-sans" dir="rtl">
+    <div className="w-[340px] flex flex-col overflow-hidden font-sans" dir="rtl">
       
       {/* Header */}
       <div className={`h-[32px] ${config.headerBg} flex items-center justify-start pr-4 relative z-10`}>
@@ -613,7 +613,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             onClick={(e) => e.stopPropagation()}
             className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[201] w-[90%] max-w-[340px]"
           >
-            <div className="bg-[#1a1a1a]/95 backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl border border-white/10" dir="rtl">
+            <div className="bg-[#1a1a1a] rounded-2xl overflow-hidden border border-white/10" dir="rtl">
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
                 <h2 className="text-base font-bold text-white">مشاركة</h2>
@@ -725,7 +725,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
         <Menu.Container
                className={`z-50 overflow-hidden transition-colors ${
                 isOpen
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl'
+                  ? 'bg-[#1a1a1a] border border-white/10'
                   : 'bg-transparent'
               }`}
                menuRadius={24}
@@ -740,7 +740,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 44 }}>
               <Menu.Trigger>
-                <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
+                <div className={`flex items-center justify-center w-11 h-11 text-white cursor-pointer transition-opacity duration-300 ${isOpen ? 'opacity-0 pointer-events-none' : ''}`}>
                     <IconUsers className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
@@ -888,7 +888,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
         <Menu.Container
               className={`z-50 overflow-hidden transition-colors ${
                 isOpen
-                  ? 'backdrop-blur-[13.5px] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.4),0px_0px_1.5px_0px_rgba(0,0,0,0.3),0px_7px_22px_0px_rgba(0,0,0,0.25)]'
+                  ? 'bg-[#1a1a1a] border border-white/10'
                   : 'bg-transparent'
               }`}
               menuRadius={18}
@@ -904,7 +904,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
-                    <IconSettings className="w-6 h-6" />
+                    <IconSettings2 className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
 
