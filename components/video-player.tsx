@@ -2,6 +2,7 @@
 
 import React from "react"
 import { useRef, useEffect, useState, useCallback } from "react"
+import { CustomPlayIcon } from "./custom-play-icon"
 import { motion, AnimatePresence } from "framer-motion"
 import { useDrag } from "@use-gesture/react"
 import { 
@@ -586,7 +587,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             className="flex items-center justify-center"
                         >
                             {!isPlaying ? (
-                            <IconPlayerPlay className="w-20 h-20 text-white ml-2 drop-shadow-lg" fill="white" />
+                            <CustomPlayIcon className="w-20 h-20 text-white ml-2 drop-shadow-lg" fill="currentColor" />
                             ) : (
                             <IconPlayerPause className="w-20 h-20 text-white drop-shadow-lg" fill="white" />
                             )}
@@ -822,22 +823,28 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                         }}
                                         className="flex items-center justify-center"
                                     >
-                                        {isPlaying ? <IconPlayerPause className="w-7 h-7" fill="currentColor" /> : <IconPlayerPlay className="w-7 h-7" fill="currentColor" />}
+                                        {isPlaying ? <IconPlayerPause className="w-7 h-7" fill="currentColor" /> : <CustomPlayIcon className="w-7 h-7" fill="currentColor" />}
                                     </motion.div>
                                 </AnimatePresence>
                             </button>
                             
                             {/* Smart Live Indicator - Shows status when live, becomes button when behind */}
                             {isLive ? (
-                                <div className="text-white text-sm font-medium tracking-wide">
-                                    <span className="text-red-500">•</span> مباشر
+                                <div className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[8px] bg-[rgba(239,70,50,0.12)] backdrop-blur-[10px] rounded-full select-none transition-all">
+                                    <span className="text-[#f7f8f8] text-[14px] font-medium leading-none pt-1 tracking-[-0.18px]">مباشــر</span>
+                                    <div className="w-[24px] h-[24px] flex items-center justify-center">
+                                        <div className="w-[8px] h-[8px] bg-[#ef4632] rounded-full" />
+                                    </div>
                                 </div>
                             ) : (
-                                <button 
-                                    onClick={jumpToLive} 
-                                    className="text-xs font-bold text-black bg-white px-3 py-1.5 rounded-full hover:bg-gray-200 transition-colors"
+                                <button
+                                    onClick={jumpToLive}
+                                    className="flex items-center gap-[2px] ps-[20px] pe-[8px] py-[8px] bg-[rgba(255,255,255,0.12)] hover:bg-[rgba(255,255,255,0.2)] backdrop-blur-[10px] rounded-full transition-all select-none group"
                                 >
-                                    العودة للمباشر
+                                    <span className="text-[#f7f8f8] text-[14px] font-medium leading-none pt-1 tracking-[-0.18px]">العودة إلى المباشــر</span>
+                                    <div className="w-[24px] h-[24px] flex items-center justify-center">
+                                        <div className="w-[8px] h-[8px] bg-[rgba(255,255,255,0.5)] group-hover:bg-white transition-colors rounded-full" />
+                                    </div>
                                 </button>
                             )}
                         </div>

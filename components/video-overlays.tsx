@@ -25,7 +25,8 @@ import {
   IconChartBar,
   IconShare,
   IconChevronLeft,
-  IconSettings
+  IconSettings,
+  IconAdjustmentsHorizontal
 } from "@tabler/icons-react"
 import { Menu } from "bloom-menu" // Move import up
 import { AudioBalanceSlider } from "./audio-balance-slider"
@@ -376,7 +377,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.audio : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
-                    <IconVolume className="w-5 h-5" />
+                    <IconMicrophone className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
 
@@ -772,7 +773,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.shared : 44 }}>
               <Menu.Trigger>
                 <div className="flex items-center justify-center w-11 h-11 text-white cursor-pointer">
-                    <IconShare className="w-5 h-5" />
+                    <IconUsers className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
 
