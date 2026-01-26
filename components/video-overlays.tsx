@@ -241,7 +241,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                         <div className="flex flex-col items-center">
                           <div className="flex items-center gap-3">
                             <span className="text-3xl font-black text-white tabular-nums">3</span>
-                            <span className="text-white/30 text-xl font-light">:</span>
+                            <span className="text-[#4D4D4D] text-xl font-light">:</span>
                             <span className="text-3xl font-black text-white tabular-nums">3</span>
                           </div>
                           <div className="flex items-center gap-1.5 mt-1 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
@@ -271,7 +271,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                         className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold transition-all active:bg-white/5 ${
                           activeTab === tab.id
                             ? "text-white bg-white/5 border-b-2 border-white"
-                            : "text-white/50"
+                            : "text-[#808080]"
                         }`}
                       >
                         <tab.icon className="w-4 h-4" />
@@ -297,7 +297,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                               <span className="text-white font-bold text-xs tabular-nums">
                                 {stat.home}{isPossession ? "%" : ""}
                               </span>
-                              <span className="text-white/60 text-[11px] font-medium">{stat.label}</span>
+                              <span className="text-[#999999] text-[11px] font-medium">{stat.label}</span>
                               <span className="text-white font-bold text-xs tabular-nums">
                                 {stat.away}{isPossession ? "%" : ""}
                               </span>
@@ -322,7 +322,7 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                         )
                       })
                     ) : (
-                      <div className="text-center text-white/40 py-8">
+                      <div className="text-center text-[#666666] py-8">
                         <IconBallFootball className="w-10 h-10 mx-auto mb-2 opacity-50" />
                         <p className="text-sm">الأحداث ستظهر هنا</p>
                       </div>
@@ -385,37 +385,31 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
               <Menu.Content className="p-0">
                 <div dir="rtl">
                   {/* Header */}
-                  <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-white font-bold text-lg">مزج الصوت</h3>
-                      <p className="text-white/40 text-xs mt-1">تخصيص تجربة الصوت</p>
-                    </div>
-                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
-                      <IconVolume className="text-white/80" />
-                    </div>
+                  <div className="px-5 py-4 border-b border-white/5">
+                    <h3 className="text-white font-bold text-base">مزج الصوت</h3>
                   </div>
 
                   <div className="px-5 pt-5 pb-0 space-y-4">
                     
                     {/* Commentator Selection using Menu.SubMenu */}
-                    <div>
+                    <div className="relative">
                       <Menu.SubMenu id="commentators">
                           <Menu.SubMenuTrigger className="w-full">
                             {(isActive) => (
                                 <div className="w-full flex items-center justify-between p-4 rounded-xl transition-all border border-white/5 bg-white/5 hover:bg-white/10 cursor-pointer">
                                   <div className="flex items-center gap-3">
-                                     <IconMicrophone className="w-5 h-5 text-white/60" />
+                                     <IconMicrophone className="w-5 h-5 text-[#999999]" />
                                      <div className="flex flex-col items-start gap-1">
-                                        <span className="text-xs font-bold text-white/60">المعلق الصوتي</span>
+                                        <span className="text-xs font-bold text-[#999999]">المعلق الصوتي</span>
                                         <span className="text-sm font-bold text-white">{COMMENTATORS.find(c => c.id === activeCommentator)?.name}</span>
                                      </div>
                                   </div>
-                                  <IconChevronLeft className={`w-5 h-5 text-white/40 transition-transform ${isActive ? '-rotate-90' : ''}`} />
+                                  <IconChevronLeft className={`w-5 h-5 text-[#666666] transition-transform ${isActive ? '-rotate-90' : ''}`} />
                                 </div>
                             )}
                           </Menu.SubMenuTrigger>
-                          <Menu.SubMenuContent className="absolute inset-0 bg-[#1a1a1a] z-[200] flex flex-col rounded-xl overflow-hidden justify-center" dir="rtl">
-                             <div className="p-2 space-y-1">
+                          <Menu.SubMenuContent className="absolute inset-0 bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl z-[200] flex flex-col rounded-xl overflow-hidden justify-center box-border" dir="rtl">
+                             <div className="space-y-0">
                                 {COMMENTATORS.map(commentator => {
                                   const isSelected = activeCommentator === commentator.id
                                   return (
@@ -423,18 +417,16 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                                       key={commentator.id}
                                       onSelect={() => setActiveCommentator(commentator.id)}
                                       closeOnSelect={false}
-                                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-colors group cursor-pointer outline-none ${
-                                        isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
-                                      }`}
+                                      className="w-full flex items-center justify-between px-4 py-3 cursor-pointer outline-none"
                                     >
                                       <div className="flex items-center gap-3">
-                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
                                           {commentator.name}
                                         </span>
                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
-                                          isSelected 
-                                            ? 'bg-white text-black border-white' 
-                                            : 'bg-transparent text-white/40 border-white/20 group-hover:border-white/40'
+                                          isSelected
+                                            ? 'bg-white text-black border-white'
+                                            : 'bg-transparent text-[#666666] border-white/20 group-hover:border-white/40'
                                         }`}>
                                           {commentator.lang}
                                         </span>
@@ -451,7 +443,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     {/* Audio Balance Slider */}
                     <div className="space-y-3 pt-2 isolate">
                       <div className="flex items-center justify-between px-1">
-                        <label className="text-white/60 text-xs font-bold">توازن الصوت</label>
+                        <label className="text-[#999999] text-xs font-bold">توازن الصوت</label>
                       </div>
                       
                       <div>
@@ -678,7 +670,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                   onClick={onClose}
                   className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
                 >
-                  <IconX className="w-5 h-5 text-white/60" />
+                  <IconX className="w-5 h-5 text-[#999999]" />
                 </button>
               </div>
 
@@ -693,7 +685,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                       <div className={`w-12 h-12 rounded-full ${option.color} flex items-center justify-center transition-transform group-hover:scale-110 group-active:scale-95 shadow-lg`}>
                         <option.icon className={`w-5 h-5 ${option.iconColor}`} />
                       </div>
-                      <span className="text-[11px] text-white/60 font-medium">{option.label}</span>
+                      <span className="text-[11px] text-[#999999] font-medium">{option.label}</span>
                     </button>
                   ))}
                 </div>
@@ -706,7 +698,7 @@ function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
                     type="text"
                     value={shareLink}
                     readOnly
-                    className="flex-1 bg-transparent text-xs text-white/50 px-2 outline-none text-left"
+                    className="flex-1 bg-transparent text-xs text-[#808080] px-2 outline-none text-left"
                     dir="ltr"
                   />
                   <button
@@ -785,11 +777,11 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <h3 className="text-white font-bold text-base">Watch Party</h3>
-                        <span className="text-white/40 text-xs">• {PARTICIPANTS.length}</span>
+                        <span className="text-[#666666] text-xs">• {PARTICIPANTS.length}</span>
                       </div>
                       <button
                         onClick={() => setShowInviteModal(true)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95 bg-white/10 text-white/70 hover:bg-white/15 hover:text-white"
+                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95 bg-white/10 text-[#B3B3B3] hover:bg-white/15 hover:text-white"
                       >
                         <IconUserPlus className="w-3.5 h-3.5" />
                         <span className="text-xs font-bold">دعوة</span>
@@ -873,7 +865,7 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
                       className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-[0.98] ${
                         isMuted
                           ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/30"
-                          : "bg-white/5 text-white/80 ring-1 ring-white/10 hover:bg-white/10"
+                          : "bg-white/5 text-[#CCCCCC] ring-1 ring-white/10 hover:bg-white/10"
                       }`}
                     >
                       {isMuted ? (
@@ -957,7 +949,7 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                             isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
                           }`}
                         >
-                          <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-white/40 group-hover:text-white/60'}`}>
+                          <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
                             {option.label}
                           </span>
                           {isSelected && <IconCheck className="w-5 h-5 text-white" />}

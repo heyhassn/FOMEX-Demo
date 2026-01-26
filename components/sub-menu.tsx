@@ -16,7 +16,7 @@ export function SubMenu({ label, icon: Icon, children, id }: SubMenuProps) {
         {(isActive) => (
           <div className={`
             flex items-center justify-between p-3 rounded-lg transition-colors
-            ${isActive ? 'bg-white/5 text-white' : 'hover:bg-white/5 text-white/60 hover:text-white'}
+            ${isActive ? 'bg-white/5 text-white' : 'hover:bg-white/5 text-[#999999] hover:text-white'}
           `}>
             <div className="flex items-center gap-3">
               {Icon && <Icon className="w-5 h-5" />}

@@ -719,7 +719,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                                 )}
                                             </div>
                                             <div className="flex items-center gap-3">
-                                                <span className="text-[13px] font-medium text-white/90 leading-none pt-0.5">{getEventLabel(event.type)}</span>
+                                                <span className="text-[13px] font-medium text-[#E6E6E6] leading-none pt-0.5">{getEventLabel(event.type)}</span>
                                                 <span className="text-[18px] font-bold text-white tracking-tight leading-none pt-0.5">{event.minute}</span>
                                             </div>
                                         </div>
@@ -756,7 +756,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             </button>
                             
                             {/* Dot on timeline */}
-                            <div className="w-1.5 h-1.5 rounded-full bg-white/50" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-[#808080]" />
                             </motion.div>
                         )
                         })}
@@ -832,7 +832,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                 >
                                     <span className="text-[#f7f8f8] text-[14px] font-medium leading-none pt-1 tracking-[-0.18px]">العودة إلى المباشــر</span>
                                     <div className="w-[24px] h-[24px] flex items-center justify-center">
-                                        <div className="w-[8px] h-[8px] bg-[rgba(255,255,255,0.5)] group-hover:bg-white transition-colors rounded-full" />
+                                        <div className="w-[8px] h-[8px] bg-[#808080] group-hover:bg-white transition-colors rounded-full" />
                                     </div>
                                 </button>
                             )}

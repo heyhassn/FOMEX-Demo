@@ -274,7 +274,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
              {/* Close Button */}
              <button 
                onClick={onClose}
-               className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+               className="w-8 h-8 flex items-center justify-center text-[#808080] hover:text-white transition-colors"
              >
                 <IconX className="w-5 h-5" />
              </button>
@@ -324,7 +324,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                                  </div>
                                  <button 
                                     onClick={() => setIsPollExpanded(false)}
-                                    className="w-8 h-8 flex items-center justify-center rounded-full text-white/50 hover:text-white shrink-0 transition-colors"
+                                    className="w-8 h-8 flex items-center justify-center rounded-full text-[#808080] hover:text-white shrink-0 transition-colors"
                                 >
                                     <IconChevronDown className="w-5 h-5 rotate-180 transition-transform duration-300" />
                                 </button>
@@ -362,7 +362,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                                                     {option.text}
                                                 </span>
                                                 {showResults && (
-                                                    <span className="font-bold text-sm text-white/90">
+                                                    <span className="font-bold text-sm text-[#E6E6E6]">
                                                         {option.percentage}%
                                                     </span>
                                                 )}
@@ -471,14 +471,14 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder="أكتب تعليق..."
-                  className="flex-1 bg-transparent text-white text-[14px] placeholder:text-white/30 focus:outline-none h-full px-2 text-right"
+                  className="flex-1 bg-transparent text-white text-[14px] placeholder:text-[#4D4D4D] focus:outline-none h-full px-2 text-right"
                 />
 
                 <div className="flex items-center gap-1 shrink-0">
                      {/* Smiley Button */}
                     <button 
                       onClick={() => setShowReactions(!showReactions)}
-                      className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+                      className="w-8 h-8 flex items-center justify-center text-[#808080] hover:text-white transition-colors"
                     >
                         <IconMoodPlus className="w-5 h-5" />
                     </button>
@@ -487,7 +487,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
                     <button
                        onClick={handleSendMessage}
                        disabled={!inputValue.trim()}
-                       className="w-8 h-8 flex items-center justify-center text-white/50 hover:text-white disabled:opacity-30 transition-colors"
+                       className="w-8 h-8 flex items-center justify-center text-[#808080] hover:text-white disabled:opacity-30 transition-colors"
                     >
                         <IconSend className="w-5 h-5 -rotate-90" /> 
                     </button>
