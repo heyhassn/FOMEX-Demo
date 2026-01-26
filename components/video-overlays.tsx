@@ -880,11 +880,11 @@ const QUALITY_OPTIONS = [
 ]
 
 export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [selectedQuality, setSelectedQuality] = useState('auto')
+  const [selectedQuality, setSelectedQuality] = useState('high')
 
   return (
     <div className="relative">
-      <Menu.Root direction="bottom" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
+      <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
         <Menu.Container
               className={`z-[100] overflow-hidden transition-colors ${
                 isOpen
@@ -896,9 +896,8 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
               buttonSize={{ width: 44, height: 44 }}
               menuWidth={200}
               style={{
-                marginTop: isOpen ? '16px' : '0',
-                transition: "margin-top 0.3s ease",
-                background: isOpen ? 'linear-gradient(180deg, rgba(48, 48, 48, 0.5) 0%, rgba(36, 36, 36, 0.5) 100%), linear-gradient(90deg, rgba(2, 2, 2, 0.8) 0%, rgba(2, 2, 2, 0.8) 100%)' : undefined
+                marginBottom: isOpen ? '16px' : '0',
+                transition: "margin-bottom 0.3s ease"
               }}
             >
             <div className="flex flex-col" style={{ height: isOpen ? MENU_HEIGHTS.settings : 44 }}>

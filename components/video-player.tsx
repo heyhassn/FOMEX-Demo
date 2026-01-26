@@ -148,9 +148,8 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
   
   // Feature Toggles - Chat is independent, overlays share a single active state
   const [isChatOpen, setIsChatOpen] = useState(false)
-  const [activeMenu, setActiveMenu] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared'>('none')
+  const [activeMenu, setActiveMenu] = useState<'none' | 'stats' | 'cameras' | 'audio' | 'shared' | 'settings'>('none')
   const [showReactions, setShowReactions] = useState(false)
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
   // Track seen events to prevent duplicate toasts
   const [seenEvents, setSeenEvents] = useState<Set<string>>(new Set())
@@ -182,7 +181,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
     setShowControls(true)
     
     // Don't auto-hide if chat, settings, or overlay menus are open
-    if (isChatOpen || isSettingsOpen || activeMenu !== 'none') return
+    if (isChatOpen || activeMenu !== 'none') return
 
     const video = videoRef.current
     
@@ -194,17 +193,17 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
         }
       }, 3000) // Increased slightly for better UX
     }
-  }, [isSeeking, selectedEvent, isChatOpen, isSettingsOpen, activeMenu])
+  }, [isSeeking, selectedEvent, isChatOpen, activeMenu])
 
   // Explicitly clear/reset timeout when menu state changes
   useEffect(() => {
-      if (activeMenu !== 'none' || isChatOpen || isSettingsOpen) {
+      if (activeMenu !== 'none' || isChatOpen) {
           if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current)
           setShowControls(true)
       } else {
           resetHideTimeout()
       }
-  }, [activeMenu, isChatOpen, isSettingsOpen, resetHideTimeout])
+  }, [activeMenu, isChatOpen, resetHideTimeout])
 
 
   // Track initialization state: 'idle' -> 'seeking' -> 'ready'
@@ -527,12 +526,7 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                 return
             }
 
-            // Priority 2: Close settings if open
-            if (isSettingsOpen) {
-                setIsSettingsOpen(false)
-                resetHideTimeout()
-                return
-            }
+
 
             // Priority 3: Toggle Controls (Default)
             // Tap video to toggle controls visibility
@@ -644,20 +638,6 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                             >
                                 <IconPictureInPicture className="w-6 h-6" />
                             </button>
-                            <SettingsMenu 
-                                isOpen={isSettingsOpen} 
-                                onOpenChange={(open) => {
-                                    setIsSettingsOpen(open)
-                                    // Close other menus if needed, or handle timeout
-                                    if (open) {
-                                      setActiveMenu('none') // Close bottom menus if opening top settings
-                                    } else {
-                                        setIsSettingsOpen(false)
-                                        resetHideTimeout()
-                                        lastMenuInteractRef.current = Date.now()
-                                    }
-                                }} 
-                            />
                         </div>
 
                         {/* Right: Title Only */}
@@ -851,6 +831,16 @@ export function VideoPlayer({ src }: VideoPlayerProps) {
                                 <div>
                                     <AudioMenu isOpen={activeMenu === 'audio'} onOpenChange={(open) => {
                                         if (open) setActiveMenu('audio')
+                                        else {
+                                            setActiveMenu('none')
+                                            lastMenuInteractRef.current = Date.now()
+                                        }
+                                    }} /> 
+                                </div>
+
+                                <div>
+                                    <SettingsMenu isOpen={activeMenu === 'settings'} onOpenChange={(open) => {
+                                        if (open) setActiveMenu('settings')
                                         else {
                                             setActiveMenu('none')
                                             lastMenuInteractRef.current = Date.now()
