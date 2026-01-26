@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence, PanInfo } from "framer-motion"
-import { IconSend, IconMoodPlus, IconMessageCircle, IconX, IconDotsVertical, IconDiscountCheckFilled, IconChevronDown } from "@tabler/icons-react"
+import { IconSend, IconMoodPlus, IconMessageCircle, IconX, IconDotsVertical, IconChevronDown } from "@tabler/icons-react"
 
 interface ChatMessage {
   id: string
@@ -12,7 +12,6 @@ interface ChatMessage {
   badge?: 'mod'
   team?: 'home' | 'away'
   avatar?: string
-  isVerified?: boolean
 }
 
 interface PollOption {
@@ -38,16 +37,46 @@ interface LiveChatProps {
 
 // Demo soccer-related chat messages
 const DEMO_MESSAGES: Omit<ChatMessage, 'id' | 'timestamp'>[] = [
-  { username: "نواف_الجمهور", message: "الجماهير مجنونة اليوم! 🏟️", team: 'home', isVerified: true },
-  { username: "راشد", message: "يا سلام على الإنقاذ!", team: 'away' },
-  { username: "عمر", message: "ميسي بيسوي سحر الحين ✨", team: 'home' },
-  { username: "بندر", message: "الفار ياخذ وقت طويل...", team: 'away' },
-  { username: "سلطان", message: "3-3 مباراة تاريخية! 🔥", team: 'home', isVerified: true },
-  { username: "يوسف", message: "التمريرة كانت مثالية", team: 'away' },
-  { username: "وليد", message: "بطاقة صفراء مستحقة", team: 'home' },
-  { username: "مشعل", message: "أفضل مباراة بالموسم!", team: 'away' },
-  { username: "تركي", message: "أعصاب حديد من نقطة الجزاء 💪", team: 'home' },
-  { username: "ناصر", message: "فينيسيوس يمزقهم!", team: 'away', isVerified: true },
+  { username: "نواف_الجمهور", message: "يا ساتر على البداية!! 🔥", team: 'home' },
+  { username: "راشد", message: "الروح القتالية للاهلي غير اليوم 💚", team: 'home' },
+  { username: "عمر", message: "الزعيم دائما يمرض ولا يموت 💙", team: 'away' },
+  { username: "بندر", message: "مباراة مجنونة بكل المقاييس!", team: 'home' },
+  { username: "سلطان", message: "التعادل عادل للفريقين صراحة", team: 'away' },
+  { username: "يوسف", message: "توهنا في نص الملعب يا عالم", team: 'home' },
+  { username: "وليد", message: "3-3! مين كان يتوقع؟ 😱", team: 'away' },
+  { username: "مشعل", message: "افضل كلاسيكو شفته من سنين", team: 'home' },
+  { username: "تركي", message: "ضغط كبير في الدقائق الاخيرة", team: 'away' },
+  { username: "ناصر", message: "شكرا للفريقين على الامتاع 🙌", team: 'home' },
+  { username: "فيصل_S1", message: "يا جماعة ايش اللي قاعد يصير؟ هبال!!", team: 'away' },
+  { username: "ابو_سعود", message: "الحكم ناوي على ايش؟", team: 'home' },
+  { username: "خالد_الاهلاوي", message: "💚💚💚💚💚💚💚", team: 'home' },
+  { username: "صالح_Hilal", message: "ما قصرتوا يا وحوش 💙💪", team: 'away' },
+  { username: "عبدالرحمن", message: "الدفاع شوارع اليوم عند الاثنين", team: 'away' },
+  { username: "محمد_33", message: "هدف عالمي وربي!", team: 'home' },
+  { username: "فهد_90", message: "باقي وقت.. نقدر نجيب الرابع!", team: 'away' },
+  { username: "عزوز", message: "وش ذا الانقاذ يا بطل!!", team: 'home' },
+  { username: "سلمان", message: "الله على المتعة يا دورينا", team: 'home' },
+  { username: "ماجد", message: "تمريرة من كوكب اخر ✨", team: 'away' },
+  { username: "أحمد_التايغر", message: "وين الفار؟ ضربة جزاء واضحة!!", team: 'home' },
+  { username: "بدر", message: "مباراة للتاريخ والله", team: 'away' },
+  { username: "نايف", message: "يا رباااااااه!!", team: 'home' },
+  { username: "سعد", message: "الوسط ضايع تماماً", team: 'away' },
+  { username: "ثامر", message: "تغييرات المدرب ممتازة", team: 'home' },
+  { username: "ريان", message: "يا سلام على التكتيك", team: 'away' },
+  { username: "حاتم", message: "تعبنا من الاعصاب هذي 😂", team: 'home' },
+  { username: "باسم", message: "الهلال راجع بقوة", team: 'away' },
+  { username: "رائد", message: "جمهور الاهلي هو الرقم 1", team: 'home' },
+  { username: "زياد", message: "اللي ما شاف المباراة فاته نص عمره", team: 'away' },
+  { username: "عدنان", message: "المعلق اليوم حريقة 🔥", team: 'home' },
+  { username: "هاني", message: "نبي الرابع يا شباب!", team: 'away' },
+  { username: "هشام", message: "استحواذ بدون خطورة!", team: 'home' },
+  { username: "قاسم", message: "ركنية اخيرة.. الله يستر", team: 'away' },
+  { username: "ايمن", message: "مباراة الموسم بلا منازع", team: 'home' },
+  { username: "وائل", message: "ياخي ايش القوة هذي!", team: 'away' },
+  { username: "سامي", message: "الاهلي ملك العودة", team: 'home' },
+  { username: "فؤاد", message: "الدوري ولع يا اخوان 🔥🔥🔥", team: 'away' },
+  { username: "مروان", message: "برافو شباب.. اداء مشرف", team: 'home' },
+  { username: "مصعب", message: "3-3 نتيجة عادلة جداً", team: 'away' },
 ]
 
 const REACTIONS = ["⚽", "🔥", "👏", "😱", "❤️", "🎉"]
@@ -196,7 +225,7 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
         addMessage() 
     }
 
-    const interval = setInterval(addMessage, 2500 + Math.random() * 1000)
+    const interval = setInterval(addMessage, 1500 + Math.random() * 1500)
     return () => clearInterval(interval)
   }, [isOpen])
 
@@ -384,56 +413,59 @@ export function LiveChat({ isOpen, onClose }: LiveChatProps) {
           {/* Messages Area */}
           <div
             ref={chatRef}
-            className="flex-1 overflow-y-auto px-4 py-4 space-y-2 hide-scrollbar overscroll-contain bg-black"
+            className="flex-1 overflow-y-auto px-4 py-4 hide-scrollbar overscroll-contain bg-black"
           >
-            {messages.map((msg) => {
-              const badge = getBadgeStyle(msg.badge)
-              const avatarColor = getAvatarColor(msg.username)
-              const initials = getInitials(msg.username)
+            <div className="flex flex-col justify-end min-h-full space-y-2">
+              {messages.map((msg) => {
+                const badge = getBadgeStyle(msg.badge)
+                const avatarColor = getAvatarColor(msg.username)
+                const initials = getInitials(msg.username)
 
-              return (
-                <div key={msg.id} className="flex gap-2 items-start group hover:bg-white/5 p-2 rounded-lg transition-colors">
-                     {/* Avatar */}
-                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden border border-white/5 mt-0.5 ${!msg.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
-                        {msg.avatar ? (
-                            <img src={msg.avatar} alt={msg.username} className="w-full h-full object-cover" />
-                        ) : (
-                             <span className={`text-[13px] font-bold select-none ${avatarColor.text}`}>
-                                {initials}
-                             </span>
-                        )}
-                    </div>
-
-                    <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-                         {/* Header */}
-                        <div className="flex items-center gap-2">
-                             <span className={`text-[13px] font-bold truncate ${
-                               msg.username === "أنت" ? "text-amber-400" : "text-white"
-                             }`}>
-                               {msg.username}
-                             </span>
-                             
-                             {msg.isVerified && (
-                                  <IconDiscountCheckFilled className="w-3.5 h-3.5 text-[#3b82f6] shrink-0" />
-                             )}
-
-                             {msg.badge && (
-                               <span className={`px-1.5 py-[1px] rounded-[3px] text-[9px] font-black tracking-wide ${badge.bg} ${badge.text}`}>
-                                 {badge.label}
+                return (
+                  <motion.div 
+                    key={msg.id} 
+                    initial={{ opacity: 0, x: 20, scale: 0.95 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    className="flex gap-2 items-start group hover:bg-white/5 p-2 rounded-lg transition-colors"
+                  >
+                       {/* Avatar */}
+                       <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 overflow-hidden border border-white/5 mt-0.5 ${!msg.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
+                          {msg.avatar ? (
+                              <img src={msg.avatar} alt={msg.username} className="w-full h-full object-cover" />
+                          ) : (
+                               <span className={`text-[13px] font-bold select-none ${avatarColor.text}`}>
+                                  {initials}
                                </span>
-                             )}
+                          )}
+                      </div>
+
+                      <div className="flex flex-col gap-0.5 flex-1 min-w-0">
+                           {/* Header */}
+                          <div className="flex items-center gap-2">
+                               <span className={`text-[13px] font-bold truncate ${
+                                 msg.username === "أنت" ? "text-amber-400" : "text-white"
+                               }`}>
+                                 {msg.username}
+                               </span>
+                               
+                               {msg.badge && (
+                                 <span className={`px-1.5 py-[1px] rounded-[3px] text-[9px] font-black tracking-wide ${badge.bg} ${badge.text}`}>
+                                   {badge.label}
+                                 </span>
+                               )}
 
 
-                        </div>
-                        
-                        {/* Message */}
-                        <p className="text-[#E0E0E0] text-[14px] leading-snug font-medium text-right w-full break-words">
-                            {msg.message}
-                        </p>
-                    </div>
-                </div>
-              )
-            })}
+                          </div>
+                          
+                          {/* Message */}
+                          <p className="text-[#E0E0E0] text-[14px] leading-snug font-medium text-right w-full break-words">
+                              {msg.message}
+                          </p>
+                      </div>
+                  </motion.div>
+                )
+              })}
+            </div>
           </div>
 
           {/* Input Area */}

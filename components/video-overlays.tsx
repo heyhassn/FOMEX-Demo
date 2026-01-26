@@ -80,10 +80,10 @@ const CAMERA_ANGLES = [
 // Edit these numbers to change the height of each menu
 const MENU_HEIGHTS = {
   camera: 244,
-  stats: 375,
-  audio: 316,
-  shared: 340,
-  settings: 304,
+  stats: 440,
+  audio: 290,
+  shared: 338,
+  settings: 220,
 }
 
 // --- Camera Menu ---
@@ -119,25 +119,25 @@ export function CameraMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               <Menu.Content className="p-0">
                 <div dir="rtl">
                   {/* Header */}
-                  <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                  <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div>
-                        <h3 className="text-white font-bold text-base">زوايا الكاميرا</h3>
+                        <h3 className="text-white font-medium text-base">زوايا الكاميرا</h3>
                       </div>
                     </div>
                   </div>
 
                   {/* Camera Grid */}
-                  <div className="p-3 grid grid-cols-2 gap-2.5">
+                  <div className="px-5 pt-5 pb-0 grid grid-cols-2 gap-2.5">
                     {CAMERA_ANGLES.map((camera) => (
                       <Menu.Item
                         key={camera.id}
                         onSelect={() => setSelectedCamera(camera.id)}
                         closeOnSelect={false}
-                        className={`relative aspect-video rounded-xl overflow-hidden transition-all active:scale-95 cursor-pointer outline-none group ${
+                        className={`relative aspect-video rounded-md overflow-hidden transition-all active:scale-95 cursor-pointer outline-none group ${
                           selectedCamera === camera.id
                             ? "ring-2 ring-white shadow-lg shadow-white/10"
-                            : "ring-1 ring-white/10"
+                            : ""
                         }`}
                       >
                         {/* Background Image */}
@@ -195,22 +195,20 @@ const MATCH_STATS = [
 
 // --- Stats Menu ---
 export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
-  const [activeTab, setActiveTab] = useState<"stats" | "events">("stats")
-
   return (
     <div className="relative">
       <Menu.Root direction="top" anchor="center" open={isOpen} onOpenChange={onOpenChange}>
-        <Menu.Container 
+        <Menu.Container
             className={`z-50 overflow-hidden transition-colors ${
-                isOpen 
-                  ? 'bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl' 
+                isOpen
+                  ? 'bg-[#191e1c] border border-white/10 shadow-2xl'
                   : 'bg-transparent hover:bg-white/10'
               }`}
-               menuRadius={24}
+               menuRadius={16}
                buttonRadius={24}
                buttonSize={{ width: 44, height: 44 }}
-               menuWidth={300}
-               style={{ 
+               menuWidth={320}
+               style={{
                  marginBottom: isOpen ? '16px' : '0',
                  transition: "margin-bottom 0.3s ease"
                }}
@@ -221,112 +219,64 @@ export function StatsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     <IconChartBar className="w-5 h-5" />
                 </div>
               </Menu.Trigger>
-              
+
               {isOpen && (
               <Menu.Content className="p-0">
                 <div dir="rtl">
-                  {/* Live Score Header */}
-                  <div className="relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/30 via-black/50 to-blue-900/30" />
+                  {/* Team Header */}
+                  <div className="flex gap-[2px]">
+                    {/* Home Team (Ahli) - Right in RTL, logo on far right */}
+                    <div className="flex-1 flex items-center">
+                      <div className="flex-1 h-[40px] bg-white flex items-center justify-start px-3">
+                        <span className="text-black text-[14px] font-black">{TEAM_COLORS.home.name}</span>
+                      </div>
+                      <div className="w-[40px] h-[40px] bg-[#06ff76] flex items-center justify-center shrink-0">
+                        <AlAhlyLogo className="w-6 h-6 [&_path]:fill-black" />
+                      </div>
+                    </div>
 
-                    <div className="relative px-4 py-3">
-                      <div className="flex items-center justify-between">
-                        {/* Home Team */}
-                        <div className="flex flex-col items-center gap-1">
-                          <AlAhlyLogo className="w-10 h-10 drop-shadow-lg" />
-                          <span className="text-white text-[10px] font-bold">{TEAM_COLORS.home.name}</span>
-                        </div>
-
-                        {/* Score */}
-                        <div className="flex flex-col items-center">
-                          <div className="flex items-center gap-3">
-                            <span className="text-3xl font-black text-white tabular-nums">3</span>
-                            <span className="text-[#4D4D4D] text-xl font-light">:</span>
-                            <span className="text-3xl font-black text-white tabular-nums">3</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 mt-1 px-2 py-0.5 bg-red-600/20 rounded-full border border-red-500/30">
-                            <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse" />
-                            <span className="text-red-400 text-[10px] font-bold">78:32</span>
-                          </div>
-                        </div>
-
-                        {/* Away Team */}
-                        <div className="flex flex-col items-center gap-1">
-                          <AlHilalLogo className="w-10 h-10 drop-shadow-lg" />
-                          <span className="text-white text-[10px] font-bold">{TEAM_COLORS.away.name}</span>
-                        </div>
+                    {/* Away Team (Hilal) - Left in RTL, logo on far left */}
+                    <div className="flex-1 flex items-center">
+                      <div className="flex-1 h-[40px] bg-black flex items-center justify-end px-3">
+                        <span className="text-white text-[14px] font-black">{TEAM_COLORS.away.name}</span>
+                      </div>
+                      <div className="w-[40px] h-[40px] bg-[#06ff76] flex items-center justify-center shrink-0">
+                        <AlHilalLogo className="w-6 h-6 [&_path]:fill-black" />
                       </div>
                     </div>
                   </div>
 
-                  {/* Tabs */}
-                  <div className="flex border-b border-white/10">
-                    {[
-                      { id: "stats", label: "الإحصائيات", icon: IconRadar },
-                      { id: "events", label: "الأحداث", icon: IconBallFootball },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id as "stats" | "events")}
-                        className={`flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold transition-all active:bg-white/5 ${
-                          activeTab === tab.id
-                            ? "text-white bg-white/5 border-b-2 border-white"
-                            : "text-[#808080]"
-                        }`}
-                      >
-                        <tab.icon className="w-4 h-4" />
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-
                   {/* Stats Content */}
-                  <div className="px-4 py-3 space-y-3 max-h-[250px] overflow-y-auto hide-scrollbar">
-                    {activeTab === "stats" ? (
-                      MATCH_STATS.map((stat, index) => {
-                        const total = stat.home + stat.away
-                        const homePercent = (stat.home / total) * 100
-                        const isPossession = stat.type === "possession"
+                  <div className="overflow-y-auto hide-scrollbar">
+                    {MATCH_STATS.map((stat) => {
+                      const isPossession = stat.type === "possession"
 
-                        return (
-                          <div
-                            key={stat.label}
-                            className="space-y-1.5"
-                          >
-                            <div className="flex justify-between items-center">
-                              <span className="text-white font-bold text-xs tabular-nums">
-                                {stat.home}{isPossession ? "%" : ""}
-                              </span>
-                              <span className="text-[#999999] text-[11px] font-medium">{stat.label}</span>
-                              <span className="text-white font-bold text-xs tabular-nums">
-                                {stat.away}{isPossession ? "%" : ""}
+                      return (
+                        <div key={stat.label}>
+                          {/* Divider Label */}
+                          <div className="h-[24px] bg-[#191e1c] flex items-center justify-center">
+                            <span className="text-[#eef2f7] text-[12px] font-medium">{stat.label}</span>
+                          </div>
+
+                          {/* Value Boxes */}
+                          <div className="flex gap-[2px]">
+                            {/* Home Value - Right in RTL */}
+                            <div className="flex-1 bg-black py-3 flex items-center justify-center">
+                              <span className="text-white font-bold text-[20px] tabular-nums">
+                                {isPossession ? `%${stat.home}` : stat.home}
                               </span>
                             </div>
-                            <div className="h-1.5 bg-white/10 rounded-full overflow-hidden flex">
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${homePercent}%` }}
-                                transition={{ duration: 0.8 }}
-                                className="h-full rounded-full"
-                                style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.home.primary}, ${TEAM_COLORS.home.secondary})` }}
-                              />
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${100 - homePercent}%` }}
-                                transition={{ duration: 0.8 }}
-                                className="h-full rounded-full"
-                                style={{ background: `linear-gradient(90deg, ${TEAM_COLORS.away.secondary}, ${TEAM_COLORS.away.primary})` }}
-                              />
+
+                            {/* Away Value - Left in RTL */}
+                            <div className="flex-1 bg-black py-3 flex items-center justify-center">
+                              <span className="text-white font-bold text-[20px] tabular-nums">
+                                {isPossession ? `%${stat.away}` : stat.away}
+                              </span>
                             </div>
                           </div>
-                        )
-                      })
-                    ) : (
-                      <div className="text-center text-[#666666] py-8">
-                        <IconBallFootball className="w-10 h-10 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">الأحداث ستظهر هنا</p>
-                      </div>
-                    )}
+                        </div>
+                      )
+                    })}
                   </div>
                 </div>
               </Menu.Content>
@@ -386,29 +336,30 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                 <div dir="rtl">
                   {/* Header */}
                   <div className="px-5 py-4 border-b border-white/5">
-                    <h3 className="text-white font-bold text-base">مزج الصوت</h3>
+                    <h3 className="text-white font-medium text-base">التعليق</h3>
                   </div>
 
-                  <div className="px-5 pt-5 pb-0 space-y-4">
+                  <div className="px-5 pt-5 pb-0 space-y-6">
                     
                     {/* Commentator Selection using Menu.SubMenu */}
-                    <div className="relative">
+                    <div className="relative space-y-3">
+                      <div className="flex items-center justify-between px-1">
+                        <label className="text-[#999999] text-xs font-bold">المعلــق</label>  
+                      </div>
                       <Menu.SubMenu id="commentators">
                           <Menu.SubMenuTrigger className="w-full">
                             {(isActive) => (
-                                <div className="w-full flex items-center justify-between p-4 rounded-xl transition-all border border-white/5 bg-white/5 hover:bg-white/10 cursor-pointer">
+                                <div className="w-full flex items-center justify-between p-4 rounded-md transition-all bg-[rgba(128,128,128,0.1)] hover:bg-[rgba(128,128,128,0.2)] cursor-pointer">
                                   <div className="flex items-center gap-3">
-                                     <IconMicrophone className="w-5 h-5 text-[#999999]" />
                                      <div className="flex flex-col items-start gap-1">
-                                        <span className="text-xs font-bold text-[#999999]">المعلق الصوتي</span>
-                                        <span className="text-sm font-bold text-white">{COMMENTATORS.find(c => c.id === activeCommentator)?.name}</span>
+                                        <span className="text-xs font-bold text-white">{COMMENTATORS.find(c => c.id === activeCommentator)?.name}</span>
                                      </div>
                                   </div>
                                   <IconChevronLeft className={`w-5 h-5 text-[#666666] transition-transform ${isActive ? '-rotate-90' : ''}`} />
                                 </div>
                             )}
                           </Menu.SubMenuTrigger>
-                          <Menu.SubMenuContent className="absolute inset-0 bg-[#1a1a1a]/95 backdrop-blur-xl border border-white/10 shadow-2xl z-[200] flex flex-col rounded-xl overflow-hidden justify-center box-border" dir="rtl">
+                          <Menu.SubMenuContent className="absolute inset-0 bg-[#242424] backdrop-blur-xl z-[200] flex flex-col rounded-xl overflow-hidden justify-center box-border" dir="rtl">
                              <div className="space-y-0">
                                 {COMMENTATORS.map(commentator => {
                                   const isSelected = activeCommentator === commentator.id
@@ -420,7 +371,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                                       className="w-full flex items-center justify-between px-4 py-3 cursor-pointer outline-none"
                                     >
                                       <div className="flex items-center gap-3">
-                                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
+                                        <span className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
                                           {commentator.name}
                                         </span>
                                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-[4px] border ${
@@ -441,7 +392,7 @@ export function AudioMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCha
                     </div>
 
                     {/* Audio Balance Slider */}
-                    <div className="space-y-3 pt-2 isolate">
+                    <div className="space-y-3 isolate">
                       <div className="flex items-center justify-between px-1">
                         <label className="text-[#999999] text-xs font-bold">توازن الصوت</label>
                       </div>
@@ -608,10 +559,10 @@ export function showFantasyToast(
 
 // Shared viewing participants
 const PARTICIPANTS = [
-  { id: 1, name: "أحمد", speaking: true, team: "home" },
-  { id: 2, name: "محمد", speaking: false, team: "away" },
-  { id: 3, name: "خالد", avatar: "/placeholder-user.jpg", speaking: false, team: "home" },
-  { id: 4, name: "محمد صلاح", avatar: "https://i.pravatar.cc/150?u=ms", speaking: false, team: "away" },
+  { id: 1, name: "أنت", team: "home", isMe: true },
+  { id: 2, name: "فيصل", team: "away" },
+  { id: 3, name: "سعود", team: "home" },
+  { id: 4, name: "بندر", team: "away" },
 ]
 
 // Share options for the modal
@@ -626,7 +577,7 @@ const SHARE_OPTIONS = [
 function InviteModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const shareLink = "https://fomex.tv/party/abc123"
+  const shareLink = "https://app.thmanyah.com/party/we23234"
 
   useEffect(() => {
     setMounted(true)
@@ -734,14 +685,39 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
     }
   }, [isOpen])
 
-  // Sort participants: speaking first, then others
-  const sortedParticipants = [...PARTICIPANTS].sort((a, b) => {
-    if (a.speaking && !b.speaking) return -1
-    if (!a.speaking && b.speaking) return 1
-    return 0
-  })
+  // State for simulated speaking of others
+  const [simulatedSpeaking, setSimulatedSpeaking] = useState<Record<number, boolean>>({})
 
-  const speakingCount = PARTICIPANTS.filter(p => p.speaking).length
+  // Speaking simulation effect
+  useEffect(() => {
+    if (!isOpen) return
+
+    const interval = setInterval(() => {
+      setSimulatedSpeaking(prev => {
+        const next = { ...prev }
+        PARTICIPANTS.forEach(p => {
+          if (!p.isMe) {
+            // 20% chance to toggle speaking state
+            if (Math.random() > 0.8) {
+              next[p.id] = !next[p.id]
+            }
+            // 60% chance to stop speaking if they were speaking
+            else if (next[p.id] && Math.random() > 0.4) {
+              next[p.id] = false
+            }
+          }
+        })
+        return next
+      })
+    }, 2500) // Update every 2.5s for a natural feel
+
+    return () => clearInterval(interval)
+  }, [isOpen])
+
+  // Fixed order to prevent layout shifts
+  const sortedParticipants = PARTICIPANTS;
+
+  const speakingCount = PARTICIPANTS.filter(p => p.isMe ? !isMuted : simulatedSpeaking[p.id]).length
 
   return (
     <div className="relative">
@@ -773,113 +749,112 @@ export function SharedMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpenCh
               <Menu.Content className="p-0">
                 <div dir="rtl">
                   {/* Header with invite button */}
-                  <div className="px-4 py-3 border-b border-white/10">
+                  <div className="px-5 py-4 border-b border-white/5">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-white font-bold text-base">Watch Party</h3>
-                        <span className="text-[#666666] text-xs">• {PARTICIPANTS.length}</span>
+                        <h3 className="text-white font-medium text-base">المشاهدة الجماعية</h3>
+                        <span className="text-[#666666] font-medium text-base font-sans">• {PARTICIPANTS.length}</span>
                       </div>
                       <button
                         onClick={() => setShowInviteModal(true)}
-                        className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full transition-all active:scale-95 bg-white/10 text-[#B3B3B3] hover:bg-white/15 hover:text-white"
+                        className="w-8 h-8 flex items-center justify-center rounded-full transition-all active:scale-95 bg-[rgba(128,128,128,0.1)] text-[#B3B3B3]"
+                        aria-label="دعوة أصدقاء"
                       >
-                        <IconUserPlus className="w-3.5 h-3.5" />
-                        <span className="text-xs font-bold">دعوة</span>
+                        <IconUserPlus className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
                   {/* Participants List */}
-                  <div className="p-2 space-y-0.5 max-h-[230px] overflow-y-auto hide-scrollbar">
-                    {sortedParticipants.map((p) => {
-                      const avatarColor = getAvatarColor(p.name)
-                      const initials = getInitials(p.name)
+                  <div className="px-5 pt-5 pb-0 hide-scrollbar overflow-y-auto" style={{ maxHeight: 250 }}>
+                    <div className="flex flex-col justify-end min-h-[200px] space-y-2">
+                        {sortedParticipants.map((p) => {
+                          const avatarColor = getAvatarColor(p.name)
+                          const initials = getInitials(p.name)
+                          // Sync speaking state with mute for current user, simulated for others
+                          const isActuallySpeaking = (p as any).isMe ? !isMuted : simulatedSpeaking[p.id]
 
-                      return (
-                        <div
-                          key={p.id}
-                          className={`flex items-center gap-3 p-2 rounded-xl transition-all ${
-                            p.speaking
-                              ? "bg-emerald-500/10 ring-1 ring-emerald-500/30"
-                              : "hover:bg-white/5"
-                          }`}
-                        >
-                          {/* Avatar with speaking ring */}
-                          <div className="relative shrink-0">
-                            {p.speaking && (
-                              <motion.div
-                                animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
-                                transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                                className="absolute -inset-1 rounded-full bg-emerald-500/30"
-                              />
-                            )}
-                            <div className={`relative w-9 h-9 rounded-full flex items-center justify-center overflow-hidden ${
-                              p.speaking ? 'ring-2 ring-emerald-500' : 'ring-1 ring-white/10'
-                            } ${!p.avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
-                              {p.avatar ? (
-                                <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
-                              ) : (
-                                <span className={`text-[12px] font-bold select-none ${avatarColor.text}`}>
-                                  {initials}
-                                </span>
+                          return (
+                            <div
+                              key={p.id}
+                              className="flex items-center gap-3 p-1.5 rounded-md transition-all"
+                            >
+                              {/* Avatar with speaking ring */}
+                              <div className="relative shrink-0">
+                                {isActuallySpeaking && (
+                                  <motion.div
+                                    animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }}
+                                    transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                                    className="absolute -inset-1 rounded-full bg-emerald-500/30"
+                                  />
+                                )}
+                                <div className={`relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden transition-all ${
+                                  isActuallySpeaking ? 'ring-2 ring-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.4)]' : ''
+                                } ${!(p as any).avatar ? avatarColor.bg : 'bg-zinc-800'}`}>
+                                  {(p as any).avatar ? (
+                                    <img src={(p as any).avatar} alt={p.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span className={`text-[13px] font-bold select-none ${avatarColor.text}`}>
+                                      {initials}
+                                    </span>
+                                  )}
+                                </div>
+                                {isActuallySpeaking && (
+                                  <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 rounded-full flex items-center justify-center ring-2 ring-[#1a1a1a]">
+                                    <IconMicrophone className="w-2.5 h-2.5 text-white" />
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Name and status */}
+                              <div className="flex-1 min-w-0 flex flex-col justify-center h-10">
+                                <p className="text-white text-sm font-bold truncate leading-tight">{p.name}</p>
+                                <div className="h-4 overflow-hidden">
+                                    {isActuallySpeaking && (
+                                      <p className="text-emerald-400 text-[11px] font-bold">يتحدث الآن</p>
+                                    )}
+                                </div>
+                              </div>
+
+                              {/* Audio visualizer for speaking */}
+                              {isActuallySpeaking && !(p as any).isMe && (
+                                <div className="flex items-center gap-[3px] h-5 px-2">
+                                  {[1, 2, 3, 4].map((bar) => (
+                                    <motion.div
+                                      key={bar}
+                                      animate={{ height: ["30%", "100%", "50%", "90%", "30%"] }}
+                                      transition={{ repeat: Infinity, duration: 0.7, delay: bar * 0.08, ease: "easeInOut" }}
+                                      className="w-[3px] bg-emerald-400 rounded-full"
+                                      style={{ minHeight: 4 }}
+                                    />
+                                  ))}
+                                </div>
+                              )}
+
+                              {/* Mic actions for current user */}
+                              {(p as any).isMe && (
+                                 <button
+                                   onClick={(e) => {
+                                     e.stopPropagation()
+                                     setIsMuted(!isMuted)
+                                   }}
+                                   className={`w-8 h-8 flex items-center justify-center rounded-full transition-all active:scale-95 bg-transparent ${
+                                     isMuted
+                                       ? "text-red-400"
+                                       : "text-white"
+                                   }`}
+                                 >
+                                   {isMuted ? (
+                                     <IconMicrophoneOff className="w-5 h-5" />
+                                   ) : (
+                                     <IconMicrophone className="w-5 h-5" />
+                                   )}
+                                 </button>
                               )}
                             </div>
-                            {p.speaking && (
-                              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full flex items-center justify-center ring-2 ring-[#1a1a1a]">
-                                <IconMicrophone className="w-2 h-2 text-white" />
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Name and status */}
-                          <div className="flex-1 min-w-0">
-                            <p className="text-white text-sm font-bold truncate">{p.name}</p>
-                            {p.speaking && (
-                              <p className="text-emerald-400 text-[10px] font-medium">يتحدث الآن</p>
-                            )}
-                          </div>
-
-                          {/* Audio visualizer for speaking */}
-                          {p.speaking && (
-                            <div className="flex items-center gap-[2px] h-4 px-1.5 py-0.5 bg-emerald-500/20 rounded-full">
-                              {[1, 2, 3, 4].map((bar) => (
-                                <motion.div
-                                  key={bar}
-                                  animate={{ height: ["30%", "100%", "50%", "90%", "30%"] }}
-                                  transition={{ repeat: Infinity, duration: 0.7, delay: bar * 0.08, ease: "easeInOut" }}
-                                  className="w-[2px] bg-emerald-400 rounded-full"
-                                  style={{ minHeight: 2 }}
-                                />
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {/* Footer with mute control */}
-                  <div className="px-2 py-2 border-t border-white/10">
-                    <button
-                      onClick={() => setIsMuted(!isMuted)}
-                      className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm transition-all active:scale-[0.98] ${
-                        isMuted
-                          ? "bg-red-500/20 text-red-400 ring-1 ring-red-500/30"
-                          : "bg-white/5 text-[#CCCCCC] ring-1 ring-white/10 hover:bg-white/10"
-                      }`}
-                    >
-                      {isMuted ? (
-                        <>
-                          <IconMicrophoneOff className="w-4 h-4" />
-                          <span>الميكروفون مغلق</span>
-                        </>
-                      ) : (
-                        <>
-                          <IconMicrophone className="w-4 h-4" />
-                          <span>الميكروفون مفتوح</span>
-                        </>
-                      )}
-                    </button>
+                          )
+                        })}
+                    </div>
                   </div>
                 </div>
               </Menu.Content>
@@ -936,8 +911,8 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                 <div dir="rtl">
 
 
-                  {/* Options List */}
-                  <div className="p-2 space-y-1">
+
+                  <div className="px-3 py-2 space-y-0.5">
                     {QUALITY_OPTIONS.map((option) => {
                        const isSelected = selectedQuality === option.id
                        return (
@@ -945,14 +920,12 @@ export function SettingsMenu({ isOpen, onOpenChange }: { isOpen: boolean; onOpen
                           key={option.id}
                           onSelect={() => setSelectedQuality(option.id)}
                           closeOnSelect={false}
-                          className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-colors group cursor-pointer outline-none ${
-                            isSelected ? 'bg-white/10' : 'hover:bg-white/5 focus:bg-white/5'
-                          }`}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded-md transition-all hover:bg-white/5 cursor-pointer outline-none"
                         >
-                          <span className={`text-sm font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
+                          <span className={`text-[13px] font-bold ${isSelected ? 'text-white' : 'text-[#666666] group-hover:text-[#999999]'}`}>
                             {option.label}
                           </span>
-                          {isSelected && <IconCheck className="w-5 h-5 text-white" />}
+                          {isSelected && <IconCheck className="w-4 h-4 text-white" />}
                         </Menu.Item>
                        )
                     })}
