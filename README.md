@@ -31,7 +31,7 @@ FOMEX Demo is a modern web application that showcases interactive video function
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/uxmohamed/FOMEX-Demo.git
+git clone https://github.com/heyhassn/FOMEX-Demo.git
 cd FOMEX-Demo
 ```
 
